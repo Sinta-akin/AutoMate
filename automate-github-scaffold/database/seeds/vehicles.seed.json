@@ -1,0 +1,50 @@
+{
+  "vehicles": [
+    {
+      "id": "veh-seed-001",
+      "ownerId": "owner-rina-001",
+      "title": "Toyota Corolla 2020",
+      "category": "Sedan",
+      "pricePerDay": 2500,
+      "seats": 5,
+      "description": "Reliable sedan in excellent condition. Ideal for city drives and weekend trips.",
+      "pickupLocation": "Kathmandu, Thamel",
+      "imageUrls": [
+        "https://example.com/vehicles/corolla-1.jpg",
+        "https://example.com/vehicles/corolla-2.jpg"
+      ],
+      "coverImageUrl": "https://example.com/vehicles/corolla-1.jpg",
+      "isAvailable": true,
+      "createdAt": "2026-12-01T10:00:00.000Z",
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "id": "veh-seed-002",
+      "ownerId": "owner-rina-001",
+      "title": "Honda CR-V 2022",
+      "category": "SUV",
+      "pricePerDay": 4000,
+      "seats": 7,
+      "description": "Spacious 7-seater SUV with great fuel efficiency for family trips.",
+      "pickupLocation": "Lalitpur, Pulchowk",
+      "imageUrls": [
+        "https://example.com/vehicles/crv-1.jpg"
+      ],
+      "coverImageUrl": "https://example.com/vehicles/crv-1.jpg",
+      "isAvailable": true,
+      "createdAt": "2026-12-02T10:00:00.000Z",
+      "updatedAt": "2026-12-02T10:00:00.000Z"
+    }
+  ],
+  "bookings": [
+    {
+      "id": "booking-seed-001",
+      "vehicleId": "veh-seed-002",
+      "ownerId": "owner-rina-001",
+      "renterId": "renter-arjun-001",
+      "status": "approved",
+      "startDate": "2026-12-10T09:00:00.000Z",
+      "endDate": "2026-12-12T18:00:00.000Z"
+    }
+  ]
+}

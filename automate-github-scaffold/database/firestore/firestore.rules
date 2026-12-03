@@ -1,7 +1,64 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // TODO: Add role-aware, least-privilege rules before connecting the app.
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isVehicleOwnerRole() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'vehicle_owner';
+    }
+
+    function isValidVehiclePayload(data) {
+      return data.title is string && data.title.size() > 0 &&
+        data.category is string && data.category.size() > 0 &&
+        data.pricePerDay is number && data.pricePerDay > 0 &&
+        data.seats is int && data.seats >= 1 && data.seats <= 20 &&
+        data.description is string && data.description.size() > 0 &&
+        data.pickupLocation is string && data.pickupLocation.size() > 0 &&
+        data.imageUrls is list && data.imageUrls.size() >= 1 && data.imageUrls.size() <= 6;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Vehicle rental listings (US-M2-01, US-M2-02, US-M2-03)
+    match /vehicles/{vehicleId} {
+      // Available listings appear in renter search; owners can also read their own
+      allow read: if resource.data.isAvailable == true || isOwner(resource.data.ownerId);
+
+      // Only Vehicle Owners can create a listing for themselves
+      allow create: if isVehicleOwnerRole() &&
+        request.resource.data.ownerId == request.auth.uid &&
+        isValidVehiclePayload(request.resource.data);
+
+      // Only the listing owner can edit, and cannot reassign ownerId
+      allow update: if isOwner(resource.data.ownerId) &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        isValidVehiclePayload(request.resource.data);
+
+      // Only the listing owner can delete (booking check is enforced in Node.js API)
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    // Bookings collection (used to block delete when an Approved future booking exists)
+    match /bookings/{bookingId} {
+      allow read: if isSignedIn() &&
+        (resource.data.renterId == request.auth.uid || resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.renterId == request.auth.uid;
+      allow update: if isSignedIn() &&
+        (resource.data.renterId == request.auth.uid || resource.data.ownerId == request.auth.uid);
+    }
+
+    // Deny everything else by default
     match /{document=**} {
       allow read, write: if false;
     }
