@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/features/vehicle_rental/presentation/screens/my_listings_screen.dart';
+import 'package:automate/features/vehicle_rental/presentation/screens/search_vehicles_screen.dart';
 
 /// Owner Dashboard — the home screen for vehicle owners after login.
 ///
@@ -64,6 +65,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             label: 'Home',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.search),
+            activeIcon: Icon(Icons.search),
+            label: 'Search',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.directions_car_outlined),
             activeIcon: Icon(Icons.directions_car),
             label: 'My Listings',
@@ -90,6 +96,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
         },
         children: const [
           _HomeTab(),
+          SearchVehiclesScreen(showBack: false),
           MyListingsScreen(), // Feature screens live in the nav tabs
           _EarningsTab(),
           _ProfileTab(),
@@ -200,6 +207,13 @@ class _HomeTab extends StatelessWidget {
               title: 'Manage My Listings',
               subtitle: 'Edit, delete or view your listings',
               onTap: () => Navigator.pushNamed(context, AppConstants.myListings),
+            ),
+            const SizedBox(height: 10),
+            _QuickActionCard(
+              icon: Icons.search,
+              title: 'Search Vehicles',
+              subtitle: 'Search and filter 30+ available vehicles',
+              onTap: () => Navigator.pushNamed(context, AppConstants.searchVehicles),
             ),
           ],
         ),

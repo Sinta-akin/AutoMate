@@ -15,6 +15,7 @@ abstract class AppConstants {
   static const String myListings = '/my-listings';
   static const String createListing = '/create-listing';
   static const String editListing = '/edit-listing';
+  static const String searchVehicles = '/search-vehicles';
 
   // MARK: - Asset paths
 

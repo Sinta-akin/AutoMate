@@ -11,6 +11,7 @@ import 'package:automate/features/vehicle_rental/presentation/screens/owner_dash
 import 'package:automate/features/vehicle_rental/presentation/screens/my_listings_screen.dart';
 import 'package:automate/features/vehicle_rental/presentation/screens/create_listing_screen.dart';
 import 'package:automate/features/vehicle_rental/presentation/screens/edit_listing_screen.dart';
+import 'package:automate/features/vehicle_rental/presentation/screens/search_vehicles_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
 /// Application router using named routes.
@@ -76,6 +77,11 @@ class AppRouter {
         final listing = settings.arguments as VehicleListing;
         return MaterialPageRoute(
           builder: (_) => EditListingScreen(listing: listing),
+          settings: settings,
+        );
+      case AppConstants.searchVehicles:
+        return MaterialPageRoute(
+          builder: (_) => const SearchVehiclesScreen(),
           settings: settings,
         );
 
