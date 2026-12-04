@@ -16,17 +16,48 @@ class VehicleRepository {
     this._memoryBookings = [];
   }
 
-  async findAllAvailable({ category, search } = {}) {
+  async findAllAvailable({
+    search = '',
+    categories = [],
+    minPrice,
+    maxPrice,
+    minSeats,
+  } = {}) {
+    const term = search.trim().toLowerCase();
+
+    const matchesFilters = (v) => {
+      if (v.isAvailable === false) return false;
+
+      // US-M2-05: case-insensitive keyword match on title, category, pickupLocation
+      if (term) {
+        const matchesTitle = (v.title || '').toLowerCase().includes(term);
+        const matchesCategory = (v.category || '').toLowerCase().includes(term);
+        const matchesLocation = (v.pickupLocation || '').toLowerCase().includes(term);
+        if (!matchesTitle && !matchesCategory && !matchesLocation) {
+          return false;
+        }
+      }
+
+      // US-M2-06: price range, multiple categories, and seats (AND logic)
+      if (categories.length > 0 && !categories.includes(v.category)) {
+        return false;
+      }
+      if (minPrice !== undefined && Number(v.pricePerDay) < minPrice) {
+        return false;
+      }
+      if (maxPrice !== undefined && Number(v.pricePerDay) > maxPrice) {
+        return false;
+      }
+      if (minSeats !== undefined && Number(v.seats) < minSeats) {
+        return false;
+      }
+
+      return true;
+    };
+
     if (!isFirebaseReady()) {
       return this._memoryVehicles
-        .filter((v) => v.isAvailable !== false)
-        .filter((v) => !category || v.category === category)
-        .filter(
-          (v) =>
-            !search ||
-            v.title.toLowerCase().includes(search.toLowerCase()) ||
-            v.pickupLocation.toLowerCase().includes(search.toLowerCase())
-        )
+        .filter(matchesFilters)
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
 
@@ -34,23 +65,17 @@ class VehicleRepository {
       .collection(VEHICLES_COLLECTION)
       .where('isAvailable', '==', true);
 
-    if (category) {
-      query = query.where('category', '==', category);
+    // Push category filter to Firestore when 1..10 categories are selected
+    if (categories.length === 1) {
+      query = query.where('category', '==', categories[0]);
+    } else if (categories.length > 1 && categories.length <= 10) {
+      query = query.where('category', 'in', categories);
     }
 
     const snapshot = await query.orderBy('createdAt', 'desc').get();
-    let results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    const docs = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 
-    if (search) {
-      const term = search.toLowerCase();
-      results = results.filter(
-        (v) =>
-          (v.title || '').toLowerCase().includes(term) ||
-          (v.pickupLocation || '').toLowerCase().includes(term)
-      );
-    }
-
-    return results;
+    return docs.filter(matchesFilters);
   }
 
   async findByOwner(ownerId) {

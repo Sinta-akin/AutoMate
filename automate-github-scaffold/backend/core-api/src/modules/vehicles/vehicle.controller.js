@@ -8,14 +8,33 @@ class VehicleController {
   }
 
   // GET /api/vehicles
+  // Supports US-M2-05 (search/keyword) and US-M2-06 (price, categories, seats)
   searchListings = async (req, res, next) => {
     try {
-      const { category, search } = req.query;
-      const listings = await this.vehicleService.searchAvailableListings({
-        category,
+      const {
         search,
+        keyword,
+        category,
+        categories,
+        minPrice,
+        maxPrice,
+        minSeats,
+        seats,
+      } = req.query;
+
+      const listings = await this.vehicleService.searchAvailableListings({
+        search: search ?? keyword,
+        categories: categories ?? category,
+        minPrice,
+        maxPrice,
+        minSeats: minSeats ?? seats,
       });
-      res.status(200).json({ success: true, data: listings });
+
+      res.status(200).json({
+        success: true,
+        count: listings.length,
+        data: listings,
+      });
     } catch (error) {
       next(error);
     }

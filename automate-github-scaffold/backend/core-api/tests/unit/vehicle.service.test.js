@@ -118,4 +118,43 @@ describe('VehicleService (US-M2-01, US-M2-02, US-M2-03)', () => {
     const searchResults = await service.searchAvailableListings();
     assert.equal(searchResults.length, 0);
   });
+
+  it('US-M2-05: searches title, category, and location case-insensitively on 30+ dataset within 2s', async () => {
+    const seedData = require('../../../../database/seeds/vehicles.seed.json');
+    repo._memoryVehicles.push(...seedData.vehicles);
+
+    const start = Date.now();
+    const byTitle = await service.searchAvailableListings({ search: 'corolla' });
+    const byCategory = await service.searchAvailableListings({ search: 'ELECTRIC' });
+    const byLocation = await service.searchAvailableListings({ search: 'pOkHaRa' });
+    const elapsedMs = Date.now() - start;
+
+    assert.ok(byTitle.some((v) => v.title.includes('Toyota Corolla')));
+    assert.ok(byCategory.length > 0);
+    assert.ok(byLocation.every((v) => v.pickupLocation.toLowerCase().includes('pokhara')));
+    assert.ok(elapsedMs < 2000);
+  });
+
+  it('US-M2-06: filters by price range, multiple categories, and seats using AND logic', async () => {
+    const seedData = require('../../../../database/seeds/vehicles.seed.json');
+    repo._memoryVehicles.push(...seedData.vehicles);
+
+    const filtered = await service.searchAvailableListings({
+      search: 'kathmandu',
+      categories: ['SUV', 'Electric'],
+      minPrice: 2000,
+      maxPrice: 5000,
+      minSeats: 5,
+    });
+
+    assert.ok(filtered.length > 0);
+    for (const v of filtered) {
+      assert.ok(['SUV', 'Electric'].includes(v.category));
+      assert.ok(v.pricePerDay >= 2000 && v.pricePerDay <= 5000);
+      assert.ok(v.seats >= 5);
+    }
+
+    const cleared = await service.searchAvailableListings({});
+    assert.equal(cleared.length, seedData.vehicles.length);
+  });
 });

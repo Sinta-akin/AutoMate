@@ -26,6 +26,23 @@ const upload = multer({
 });
 
 const vehicleRepository = new VehicleRepository();
+
+// Load 32+ demo vehicles into memory when Firebase is not configured locally
+const { isFirebaseReady } = require('../../config/firebase');
+if (!isFirebaseReady()) {
+  try {
+    const seedData = require('../../../../database/seeds/vehicles.seed.json');
+    if (Array.isArray(seedData.vehicles)) {
+      vehicleRepository._memoryVehicles.push(...seedData.vehicles);
+    }
+    if (Array.isArray(seedData.bookings)) {
+      vehicleRepository._memoryBookings.push(...seedData.bookings);
+    }
+  } catch (_) {
+    // Ignore if seed file is unavailable
+  }
+}
+
 const vehicleService = new VehicleService(vehicleRepository);
 const vehicleController = new VehicleController(vehicleService);
 

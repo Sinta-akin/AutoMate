@@ -14,11 +14,59 @@ class VehicleService {
   }
 
   /**
-   * Public/renter search for available vehicle listings.
-   * Satisfies US-M2-01 AC3 & US-M2-03 AC4.
+   * Public/renter search & filter for available vehicle listings.
+   * Satisfies US-M2-01 AC3, US-M2-03 AC4, US-M2-05, and US-M2-06.
    */
   async searchAvailableListings(filters = {}) {
-    return this.vehicleRepository.findAllAvailable(filters);
+    // Normalize categories (accepts string, comma-separated string, or array)
+    let categories = [];
+    if (Array.isArray(filters.categories)) {
+      categories = filters.categories
+        .flatMap((c) => String(c).split(','))
+        .map((c) => c.trim())
+        .filter(Boolean);
+    } else if (typeof filters.categories === 'string' && filters.categories.trim()) {
+      categories = filters.categories
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean);
+    } else if (typeof filters.category === 'string' && filters.category.trim()) {
+      categories = [filters.category.trim()];
+    }
+
+    const minPrice =
+      filters.minPrice !== undefined && filters.minPrice !== ''
+        ? Number(filters.minPrice)
+        : undefined;
+    const maxPrice =
+      filters.maxPrice !== undefined && filters.maxPrice !== ''
+        ? Number(filters.maxPrice)
+        : undefined;
+    const minSeats =
+      filters.minSeats !== undefined && filters.minSeats !== ''
+        ? Number(filters.minSeats)
+        : undefined;
+
+    if (minPrice !== undefined && Number.isNaN(minPrice)) {
+      throw new AppError('minPrice must be a valid number.', 400);
+    }
+    if (maxPrice !== undefined && Number.isNaN(maxPrice)) {
+      throw new AppError('maxPrice must be a valid number.', 400);
+    }
+    if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+      throw new AppError('minPrice cannot be greater than maxPrice.', 400);
+    }
+    if (minSeats !== undefined && (!Number.isInteger(minSeats) || minSeats < 1)) {
+      throw new AppError('minSeats must be a positive whole number.', 400);
+    }
+
+    return this.vehicleRepository.findAllAvailable({
+      search: typeof filters.search === 'string' ? filters.search.trim() : '',
+      categories,
+      minPrice,
+      maxPrice,
+      minSeats,
+    });
   }
 
   /**
