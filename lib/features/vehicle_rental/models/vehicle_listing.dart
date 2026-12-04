@@ -4,6 +4,7 @@
 class VehicleListing {
   final String id;
   final String title;
+  final String category;
   final double pricePerDay;
   final int seats;
   final String description;
@@ -17,6 +18,7 @@ class VehicleListing {
   VehicleListing({
     required this.id,
     required this.title,
+    this.category = 'Sedan',
     required this.pricePerDay,
     required this.seats,
     required this.description,
@@ -32,6 +34,7 @@ class VehicleListing {
   VehicleListing copyWith({
     String? id,
     String? title,
+    String? category,
     double? pricePerDay,
     int? seats,
     String? description,
@@ -43,6 +46,7 @@ class VehicleListing {
     return VehicleListing(
       id: id ?? this.id,
       title: title ?? this.title,
+      category: category ?? this.category,
       pricePerDay: pricePerDay ?? this.pricePerDay,
       seats: seats ?? this.seats,
       description: description ?? this.description,
