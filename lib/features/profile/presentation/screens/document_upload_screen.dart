@@ -1,20 +1,29 @@
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:automate/core/constants/upload_config.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/core/widgets/common_widgets.dart';
 import 'package:automate/features/profile/presentation/widgets/upload_area_widget.dart';
+import 'package:automate/features/rental_booking/repository/rental_booking_repository.dart';
 
 /// US-M1-12 – Driving Licence / Document Upload.
 ///
 /// Allows selecting or dropping JPG, PNG, or PDF files up to
 /// [UploadConfig.documentMaxBytes] (5 MB), displays file metadata,
-/// simulates upload progress, and provides view, replace, remove, and retry.
+/// uploads to Firebase Storage + Firestore when signed in (or simulates
+/// progress in offline/test mode), and provides view, replace, remove, and retry.
 class DocumentUploadScreen extends StatefulWidget {
-  const DocumentUploadScreen({super.key});
+  final bool returnOnSuccess;
+
+  const DocumentUploadScreen({
+    super.key,
+    this.returnOnSuccess = false,
+  });
 
   @override
   State<DocumentUploadScreen> createState() => _DocumentUploadScreenState();
@@ -106,7 +115,78 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
     });
   }
 
-  // ── Upload Simulation & Actions ───────────────────────────────────────
+  // ── Upload & Actions ──────────────────────────────────────────────────
+
+  Future<void> _startUpload() async {
+    final doc = _selectedDocument;
+    if (doc == null) return;
+
+    final canUseFirebase = !_simulateFailure &&
+        Firebase.apps.isNotEmpty &&
+        FirebaseAuth.instance.currentUser != null;
+
+    if (canUseFirebase) {
+      await _uploadToFirebase(doc);
+    } else {
+      _startSimulatedUpload();
+    }
+  }
+
+  Future<void> _uploadToFirebase(SelectedFileData doc) async {
+    _uploadTimer?.cancel();
+    setState(() {
+      _status = UploadStatus.uploading;
+      _uploadProgress = 0.25;
+      _errorMessage = null;
+    });
+
+    try {
+      final repo = FirebaseRentalBookingRepository();
+      await repo.uploadDrivingLicence(
+        bytes: doc.bytes,
+        fileName: doc.name,
+        extension: doc.extension,
+      );
+      if (!mounted) return;
+      setState(() {
+        _uploadProgress = 1.0;
+        _status = UploadStatus.success;
+      });
+      _showUploadSuccessSnackBar();
+    } on BookingException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _status = UploadStatus.failed;
+        _errorMessage = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _status = UploadStatus.failed;
+        _errorMessage = 'Failed to upload driving licence. Please retry.';
+      });
+    }
+  }
+
+  void _showUploadSuccessSnackBar() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Row(
+          children: [
+            Icon(Icons.check_circle, color: Colors.white, size: 20),
+            SizedBox(width: 10),
+            Text('Driving licence uploaded successfully!'),
+          ],
+        ),
+        backgroundColor: AppTheme.successGreen,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        ),
+        margin: const EdgeInsets.all(16),
+      ),
+    );
+  }
 
   void _startSimulatedUpload() {
     if (_selectedDocument == null) return;
@@ -145,23 +225,7 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
           _uploadProgress = 1.0;
           _status = UploadStatus.success;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Row(
-              children: [
-                Icon(Icons.check_circle, color: Colors.white, size: 20),
-                SizedBox(width: 10),
-                Text('Driving licence uploaded successfully!'),
-              ],
-            ),
-            backgroundColor: AppTheme.successGreen,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            ),
-            margin: const EdgeInsets.all(16),
-          ),
-        );
+        _showUploadSuccessSnackBar();
       } else {
         setState(() => _uploadProgress = nextProgress);
       }
@@ -285,7 +349,11 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
-      appBar: const AppHeader(title: 'Driving Licence', showBack: true),
+      appBar: AppHeader(
+        title: 'Driving Licence',
+        showBack: true,
+        onBack: () => Navigator.of(context).pop(_status == UploadStatus.success),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -328,7 +396,7 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
                 progress: _uploadProgress,
                 errorMessage: _errorMessage,
                 successMessage: 'Driving licence uploaded successfully!',
-                onRetry: _startSimulatedUpload,
+                onRetry: _startUpload,
               ),
               if (_status != UploadStatus.idle || _errorMessage != null)
                 const SizedBox(height: 16),
@@ -345,9 +413,8 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
                   text: _status == UploadStatus.uploading
                       ? 'Uploading...'
                       : 'Upload Driving Licence',
-                  onPressed: _status == UploadStatus.uploading
-                      ? null
-                      : _startSimulatedUpload,
+                  onPressed:
+                      _status == UploadStatus.uploading ? null : _startUpload,
                   isLoading: _status == UploadStatus.uploading,
                   icon: Icons.cloud_upload_outlined,
                 ),
@@ -358,11 +425,24 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
                       _status == UploadStatus.uploading ? null : _pickDocument,
                 ),
               ] else ...[
-                PrimaryButton(
-                  text: 'Replace Document',
-                  onPressed: _pickDocument,
-                  icon: Icons.swap_horiz,
-                ),
+                if (widget.returnOnSuccess) ...[
+                  PrimaryButton(
+                    text: 'Continue to Booking',
+                    onPressed: () => Navigator.of(context).pop(true),
+                    trailingArrow: true,
+                  ),
+                  const SizedBox(height: 12),
+                  SecondaryButton(
+                    text: 'Replace Document',
+                    onPressed: _pickDocument,
+                  ),
+                ] else ...[
+                  PrimaryButton(
+                    text: 'Replace Document',
+                    onPressed: _pickDocument,
+                    icon: Icons.swap_horiz,
+                  ),
+                ],
               ],
 
               if (doc != null) ...[

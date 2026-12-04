@@ -77,6 +77,38 @@ class DevMenuScreen extends StatelessWidget {
                 onTap: () =>
                     Navigator.pushNamed(context, AppConstants.documentUpload),
               ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.car_rental_outlined,
+                iconColor: AppTheme.primaryBlue,
+                title: 'Rental Booking Request',
+                subtitle: 'Select dates, calculate cost & submit booking',
+                tag: 'BOOKING',
+                onTap: () =>
+                    Navigator.pushNamed(context, AppConstants.rentalBooking),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.event_busy_outlined,
+                iconColor: AppTheme.errorRed,
+                title: 'My Bookings',
+                subtitle: 'View bookings & cancel before start date',
+                tag: 'US-M2-12',
+                onTap: () =>
+                    Navigator.pushNamed(context, AppConstants.myBookings),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.inbox_outlined,
+                iconColor: AppTheme.successGreen,
+                title: 'Owner Rental Requests',
+                subtitle: 'View incoming pending booking requests',
+                tag: 'OWNER',
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppConstants.ownerRentalRequests,
+                ),
+              ),
               const SizedBox(height: 40),
             ],
           ),

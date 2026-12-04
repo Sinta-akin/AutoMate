@@ -13,6 +13,9 @@ abstract class AppConstants {
   static const String profile = '/profile';
   static const String profilePhoto = '/profile-photo';
   static const String documentUpload = '/document-upload';
+  static const String rentalBooking = '/rental-booking';
+  static const String myBookings = '/my-bookings';
+  static const String ownerRentalRequests = '/owner-rental-requests';
 
   // MARK: - Asset paths
 
