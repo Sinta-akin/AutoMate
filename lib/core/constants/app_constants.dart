@@ -9,6 +9,8 @@ abstract class AppConstants {
   static const String forgotPassword = '/forgot-password';
   static const String roleSelection = '/role-selection';
   static const String welcomeBack = '/welcome-back';
+  static const String preferences = '/preferences';
+  static const String verification = '/verification';
   static const String devMenu = '/dev-menu';
   static const String profile = '/profile';
   static const String profilePhoto = '/profile-photo';

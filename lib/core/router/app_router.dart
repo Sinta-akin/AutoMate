@@ -6,6 +6,7 @@ import 'package:automate/features/auth/presentation/screens/forgot_password_scre
 import 'package:automate/features/auth/presentation/screens/role_selection_screen.dart';
 import 'package:automate/features/auth/presentation/screens/welcome_back_screen.dart';
 import 'package:automate/features/landing/presentation/screens/landing_screen.dart';
+import 'package:automate/features/preferences/presentation/screens/preferences_screen.dart';
 import 'package:automate/features/dev/presentation/screens/dev_menu_screen.dart';
 import 'package:automate/features/profile/presentation/screens/profile_screen.dart';
 import 'package:automate/features/profile/presentation/screens/profile_photo_screen.dart';
@@ -15,6 +16,7 @@ import 'package:automate/features/rental_booking/view/screens/owner_rental_reque
 import 'package:automate/features/rental_booking/view/screens/rental_booking_screen.dart';
 import 'package:automate/features/rental_booking/view/screens/renter_bookings_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
+import 'package:automate/features/verification/presentation/screens/verification_screen.dart';
 
 /// Application router using named routes.
 class AppRouter {
@@ -55,6 +57,14 @@ class AppRouter {
           builder: (_) => const WelcomeBackScreen(),
           settings: settings,
         );
+      case AppConstants.preferences:
+        return MaterialPageRoute(
+          builder: (_) => const PreferencesScreen(),
+          settings: settings,
+        );
+      case AppConstants.verification:
+        return MaterialPageRoute(
+          builder: (_) => const VerificationScreen(),
       case AppConstants.devMenu:
         return MaterialPageRoute(
           builder: (_) => const DevMenuScreen(),
