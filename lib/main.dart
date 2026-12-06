@@ -1,9 +1,14 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/core/router/app_router.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp();
+  }
   runApp(const AutoMateApp());
 }
 

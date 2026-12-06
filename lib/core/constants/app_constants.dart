@@ -9,6 +9,13 @@ abstract class AppConstants {
   static const String forgotPassword = '/forgot-password';
   static const String roleSelection = '/role-selection';
   static const String welcomeBack = '/welcome-back';
+  static const String devMenu = '/dev-menu';
+  static const String profile = '/profile';
+  static const String profilePhoto = '/profile-photo';
+  static const String documentUpload = '/document-upload';
+  static const String rentalBooking = '/rental-booking';
+  static const String myBookings = '/my-bookings';
+  static const String ownerRentalRequests = '/owner-rental-requests';
 
   // MARK: - Asset paths
 

@@ -6,6 +6,14 @@ import 'package:automate/features/auth/presentation/screens/forgot_password_scre
 import 'package:automate/features/auth/presentation/screens/role_selection_screen.dart';
 import 'package:automate/features/auth/presentation/screens/welcome_back_screen.dart';
 import 'package:automate/features/landing/presentation/screens/landing_screen.dart';
+import 'package:automate/features/dev/presentation/screens/dev_menu_screen.dart';
+import 'package:automate/features/profile/presentation/screens/profile_screen.dart';
+import 'package:automate/features/profile/presentation/screens/profile_photo_screen.dart';
+import 'package:automate/features/profile/presentation/screens/document_upload_screen.dart';
+import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
+import 'package:automate/features/rental_booking/view/screens/owner_rental_requests_screen.dart';
+import 'package:automate/features/rental_booking/view/screens/rental_booking_screen.dart';
+import 'package:automate/features/rental_booking/view/screens/renter_bookings_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
 /// Application router using named routes.
@@ -45,6 +53,76 @@ class AppRouter {
       case AppConstants.welcomeBack:
         return MaterialPageRoute(
           builder: (_) => const WelcomeBackScreen(),
+          settings: settings,
+        );
+      case AppConstants.devMenu:
+        return MaterialPageRoute(
+          builder: (_) => const DevMenuScreen(),
+          settings: settings,
+        );
+      case AppConstants.profile:
+        return MaterialPageRoute(
+          builder: (_) => const ProfileScreen(),
+          settings: settings,
+        );
+      case AppConstants.profilePhoto:
+        return MaterialPageRoute(
+          builder: (_) => const ProfilePhotoScreen(),
+          settings: settings,
+        );
+      case AppConstants.documentUpload:
+        final args = settings.arguments;
+        final returnOnSuccess =
+            args is Map<String, dynamic> && args['returnOnSuccess'] == true;
+        return MaterialPageRoute(
+          builder: (_) => DocumentUploadScreen(
+            returnOnSuccess: returnOnSuccess,
+          ),
+          settings: settings,
+        );
+      case AppConstants.rentalBooking:
+        final args = settings.arguments;
+        RentalVehicleModel vehicle;
+        DateTime? initialStartDate;
+        DateTime? initialEndDate;
+        if (args is RentalVehicleModel) {
+          vehicle = args;
+        } else if (args is Map<String, dynamic> &&
+            args['vehicle'] is RentalVehicleModel) {
+          vehicle = args['vehicle'] as RentalVehicleModel;
+          initialStartDate = args['startDate'] as DateTime?;
+          initialEndDate = args['endDate'] as DateTime?;
+        } else {
+          vehicle = const RentalVehicleModel(
+            id: 'demo_vehicle_01',
+            ownerId: 'demo_owner_01',
+            name: 'Hyundai Creta SX',
+            brand: 'Hyundai',
+            model: 'Creta SX',
+            year: 2023,
+            transmission: 'Automatic',
+            fuelType: 'Petrol',
+            seats: 5,
+            dailyPrice: 2000,
+            location: 'Kathmandu, Nepal',
+          );
+        }
+        return MaterialPageRoute(
+          builder: (_) => RentalBookingScreen(
+            vehicle: vehicle,
+            initialStartDate: initialStartDate,
+            initialEndDate: initialEndDate,
+          ),
+          settings: settings,
+        );
+      case AppConstants.myBookings:
+        return MaterialPageRoute(
+          builder: (_) => const RenterBookingsScreen(),
+          settings: settings,
+        );
+      case AppConstants.ownerRentalRequests:
+        return MaterialPageRoute(
+          builder: (_) => const OwnerRentalRequestsScreen(),
           settings: settings,
         );
       default:
