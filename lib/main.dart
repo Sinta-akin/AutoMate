@@ -6,17 +6,13 @@ import 'package:automate/core/router/app_router.dart';
 import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/view_models/preferences_view_model.dart';
 import 'package:automate/view_models/verification_view_model.dart';
+import 'package:automate/view_models/bookings_view_model.dart';
 
-void main() {
-<<<<<<< HEAD
-  runApp(const ProviderScope(child: AutoMateApp()));
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (Firebase.apps.isEmpty) {
     await Firebase.initializeApp();
   }
-=======
->>>>>>> c03c9d9 (Fixing File Structure Pt01)
   runApp(const AutoMateApp());
 }
 
@@ -29,6 +25,7 @@ class AutoMateApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => PreferencesViewModel()),
         ChangeNotifierProvider(create: (_) => VerificationViewModel()),
+        ChangeNotifierProvider(create: (_) => BookingsViewModel()),
       ],
       child: MaterialApp(
         title: 'AutoMate',

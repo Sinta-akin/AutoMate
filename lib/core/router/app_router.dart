@@ -1,22 +1,4 @@
 import 'package:flutter/material.dart';
-<<<<<<< HEAD
-import 'package:automate/features/auth/presentation/screens/login_screen.dart';
-import 'package:automate/features/auth/presentation/screens/register_screen.dart';
-import 'package:automate/features/auth/presentation/screens/email_verification_screen.dart';
-import 'package:automate/features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:automate/features/auth/presentation/screens/role_selection_screen.dart';
-import 'package:automate/features/auth/presentation/screens/welcome_back_screen.dart';
-import 'package:automate/features/landing/presentation/screens/landing_screen.dart';
-import 'package:automate/features/preferences/presentation/screens/preferences_screen.dart';
-import 'package:automate/features/dev/presentation/screens/dev_menu_screen.dart';
-import 'package:automate/features/profile/presentation/screens/profile_screen.dart';
-import 'package:automate/features/profile/presentation/screens/profile_photo_screen.dart';
-import 'package:automate/features/profile/presentation/screens/document_upload_screen.dart';
-import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
-import 'package:automate/features/rental_booking/view/screens/owner_rental_requests_screen.dart';
-import 'package:automate/features/rental_booking/view/screens/rental_booking_screen.dart';
-import 'package:automate/features/rental_booking/view/screens/renter_bookings_screen.dart';
-=======
 import 'package:automate/views/auth/login_screen.dart';
 import 'package:automate/views/auth/register_screen.dart';
 import 'package:automate/views/auth/email_verification_screen.dart';
@@ -25,9 +7,16 @@ import 'package:automate/views/auth/role_selection_screen.dart';
 import 'package:automate/views/auth/welcome_back_screen.dart';
 import 'package:automate/views/landing/landing_screen.dart';
 import 'package:automate/views/preferences/preferences_screen.dart';
->>>>>>> c03c9d9 (Fixing File Structure Pt01)
-import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/views/verification/verification_screen.dart';
+import 'package:automate/features/dev/presentation/screens/dev_menu_screen.dart';
+import 'package:automate/features/profile/presentation/screens/profile_screen.dart';
+import 'package:automate/features/profile/presentation/screens/profile_photo_screen.dart';
+import 'package:automate/features/profile/presentation/screens/document_upload_screen.dart';
+import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
+import 'package:automate/features/rental_booking/view/screens/rental_booking_screen.dart';
+import 'package:automate/features/rental_booking/view/screens/renter_bookings_screen.dart';
+import 'package:automate/features/rental_booking/view/screens/owner_rental_requests_screen.dart';
+import 'package:automate/core/constants/app_constants.dart';
 
 /// Application router using named routes.
 class AppRouter {
@@ -76,6 +65,8 @@ class AppRouter {
       case AppConstants.verification:
         return MaterialPageRoute(
           builder: (_) => const VerificationScreen(),
+          settings: settings,
+        );
       case AppConstants.devMenu:
         return MaterialPageRoute(
           builder: (_) => const DevMenuScreen(),
