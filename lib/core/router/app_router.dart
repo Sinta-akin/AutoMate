@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:automate/features/auth/presentation/screens/login_screen.dart';
 import 'package:automate/features/auth/presentation/screens/register_screen.dart';
 import 'package:automate/features/auth/presentation/screens/email_verification_screen.dart';
@@ -15,8 +16,18 @@ import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart
 import 'package:automate/features/rental_booking/view/screens/owner_rental_requests_screen.dart';
 import 'package:automate/features/rental_booking/view/screens/rental_booking_screen.dart';
 import 'package:automate/features/rental_booking/view/screens/renter_bookings_screen.dart';
+=======
+import 'package:automate/views/auth/login_screen.dart';
+import 'package:automate/views/auth/register_screen.dart';
+import 'package:automate/views/auth/email_verification_screen.dart';
+import 'package:automate/views/auth/forgot_password_screen.dart';
+import 'package:automate/views/auth/role_selection_screen.dart';
+import 'package:automate/views/auth/welcome_back_screen.dart';
+import 'package:automate/views/landing/landing_screen.dart';
+import 'package:automate/views/preferences/preferences_screen.dart';
+>>>>>>> c03c9d9 (Fixing File Structure Pt01)
 import 'package:automate/core/constants/app_constants.dart';
-import 'package:automate/features/verification/presentation/screens/verification_screen.dart';
+import 'package:automate/views/verification/verification_screen.dart';
 
 /// Application router using named routes.
 class AppRouter {
