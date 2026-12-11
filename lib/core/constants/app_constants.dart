@@ -10,12 +10,24 @@ abstract class AppConstants {
   static const String roleSelection = '/role-selection';
   static const String welcomeBack = '/welcome-back';
 
+  static const String preferences = '/preferences';
+  static const String verification = '/verification';
+  static const String devMenu = '/dev-menu';
+  static const String profile = '/profile';
+  static const String profilePhoto = '/profile-photo';
+  static const String documentUpload = '/document-upload';
+  static const String rentalBooking = '/rental-booking';
+  static const String myBookings = '/my-bookings';
+  static const String ownerRentalRequests = '/owner-rental-requests';
+
   // Vehicle Rental feature routes
   static const String dashboard = '/dashboard';
+  static const String ownerDashboard = '/owner-dashboard';
   static const String myListings = '/my-listings';
   static const String createListing = '/create-listing';
   static const String editListing = '/edit-listing';
   static const String searchVehicles = '/search-vehicles';
+  static const String serviceAppointment = '/service-appointment';
 
   // MARK: - Asset paths
 
