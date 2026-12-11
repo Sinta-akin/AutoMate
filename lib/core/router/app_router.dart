@@ -12,6 +12,7 @@ import 'package:automate/features/vehicle_rental/presentation/screens/my_listing
 import 'package:automate/features/vehicle_rental/presentation/screens/create_listing_screen.dart';
 import 'package:automate/features/vehicle_rental/presentation/screens/edit_listing_screen.dart';
 import 'package:automate/features/vehicle_rental/presentation/screens/search_vehicles_screen.dart';
+import 'package:automate/features/bookings/presentation/screens/service_appointment_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
 /// Application router using named routes.
@@ -85,6 +86,19 @@ class AppRouter {
           settings: settings,
         );
 
+            case AppConstants.serviceAppointment:
+        final args = settings.arguments as Map<String, dynamic>?;
+        return MaterialPageRoute(
+          builder: (_) => ServiceAppointmentScreen(
+            workshopId: args?['workshopId'] ?? 'demo_workshop_01',
+            workshopName: args?['workshopName'] ?? 'AutoFix Workshop',
+            packageId: args?['packageId'] ?? 'demo_pkg_01',
+            packageName: args?['packageName'] ?? 'Full Engine Diagnostic & Service',
+            packagePrice: args?['packagePrice'] ?? 3500.0,
+            durationMinutes: args?['durationMinutes'] ?? 60,
+          ),
+          settings: settings,
+        );
       default:
         return MaterialPageRoute(
           builder: (_) => const LandingScreen(),
