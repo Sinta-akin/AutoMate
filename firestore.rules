@@ -1,0 +1,279 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -----------------------------------------------
+    // Helper functions
+    // -----------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    // Workshop-owner roles must be assigned by a trusted
+    // admin/backend process, never by the user themselves.
+    function isWorkshopOwner() {
+      return isSignedIn() && (
+        userDoc().isWorkshopOwner == true ||
+        userDoc().role in [
+          'Workshop',
+          'workshop',
+          'Workshop Owner',
+          'workshop_owner'
+        ] ||
+        userDoc().userType in [
+          'Workshop',
+          'workshop',
+          'Workshop Owner',
+          'workshop_owner'
+        ]
+      );
+    }
+
+    function ownsWorkshop(workshopId) {
+      return isSignedIn()
+        && exists(
+          /databases/$(database)/documents/workshops/$(workshopId)
+        )
+        && get(
+          /databases/$(database)/documents/workshops/$(workshopId)
+        ).data.ownerId == request.auth.uid;
+    }
+
+    function validPositivePrice(price) {
+      return price is number && price > 0;
+    }
+
+    // -----------------------------------------------
+    // Users
+    // -----------------------------------------------
+
+    match /users/{userId} {
+
+      allow read: if isSignedIn();
+
+      // Users cannot assign themselves privileged roles.
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && !request.resource.data.keys().hasAny([
+          'isWorkshopOwner',
+          'role',
+          'userType'
+        ]);
+
+      // Users cannot change privileged role fields.
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && !request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasAny([
+            'isWorkshopOwner',
+            'role',
+            'userType'
+          ]);
+
+      allow delete: if false;
+    }
+
+    // -----------------------------------------------
+    // User Preferences
+    // -----------------------------------------------
+
+    match /user_preferences/{userId} {
+
+      allow read, write: if isSignedIn()
+        && request.auth.uid == userId;
+    }
+
+    // -----------------------------------------------
+    // Vehicles
+    // -----------------------------------------------
+
+    match /vehicles/{vehicleId} {
+
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
+
+      allow delete: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    // -----------------------------------------------
+    // Existing Bookings
+    // -----------------------------------------------
+
+    match /bookings/{bookingId} {
+
+      // Only the customer or owner can read a booking.
+      allow read: if isSignedIn() && (
+        resource.data.customerId == request.auth.uid ||
+        resource.data.ownerId == request.auth.uid
+      );
+
+      // A customer can create their own booking.
+      allow create: if isSignedIn()
+        && request.resource.data.customerId == request.auth.uid;
+
+      // Temporarily disabled until booking fields and
+      // permitted status transitions are verified.
+      allow update, delete: if false;
+    }
+
+    // -----------------------------------------------
+    // M3: Workshops
+    // -----------------------------------------------
+
+    match /workshops/{workshopId} {
+
+      // Workshop listings are publicly readable.
+      allow read: if true;
+
+      allow create: if isWorkshopOwner()
+        && request.resource.data.ownerId == request.auth.uid
+
+        && request.resource.data.workshopName is string
+        && request.resource.data.workshopName.size() > 0
+
+        && request.resource.data.address is string
+        && request.resource.data.address.size() > 0
+
+        && request.resource.data.phoneNumber is string
+        && request.resource.data.phoneNumber.size() >= 7
+
+        && request.resource.data.workingDays is list
+        && request.resource.data.workingDays.size() > 0;
+
+      // Workshop owners can edit their own workshop,
+      // but cannot transfer ownership or modify protected fields.
+      allow update: if isWorkshopOwner()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && !request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasAny([
+            'verified',
+            'isVerified',
+            'approved',
+            'approvalStatus',
+            'verificationStatus'
+          ]);
+
+      allow delete: if isWorkshopOwner()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    // -----------------------------------------------
+    // M3: Fixed-price Service Packages
+    // -----------------------------------------------
+
+    match /service_packages/{packageId} {
+
+      allow read: if true;
+
+      allow create: if isWorkshopOwner()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.workshopId is string
+        && ownsWorkshop(request.resource.data.workshopId)
+
+        && request.resource.data.packageName is string
+        && request.resource.data.packageName.size() > 0
+
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+
+        && validPositivePrice(request.resource.data.fixedPrice)
+
+        && request.resource.data.estimatedDurationMinutes is int
+        && request.resource.data.estimatedDurationMinutes > 0;
+
+      allow update: if isWorkshopOwner()
+        && resource.data.ownerId == request.auth.uid
+        && ownsWorkshop(resource.data.workshopId)
+
+        // Ownership and workshop association cannot change.
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.workshopId == resource.data.workshopId
+
+        && request.resource.data.packageName is string
+        && request.resource.data.packageName.size() > 0
+
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+
+        && validPositivePrice(request.resource.data.fixedPrice)
+
+        && request.resource.data.estimatedDurationMinutes is int
+        && request.resource.data.estimatedDurationMinutes > 0;
+
+      allow delete: if isWorkshopOwner()
+        && resource.data.ownerId == request.auth.uid
+        && ownsWorkshop(resource.data.workshopId);
+    }
+
+    // -----------------------------------------------
+    // M3: Service Appointments
+    // -----------------------------------------------
+
+    match /appointments/{appointmentId} {
+
+      // Only the customer and workshop owner can read.
+      allow read: if isSignedIn() && (
+        resource.data.customerId == request.auth.uid ||
+        resource.data.ownerId == request.auth.uid
+      );
+
+      // Customer can create an appointment for themselves.
+      // The package and workshop must exist and be associated.
+      allow create: if isSignedIn()
+
+        && request.resource.data.customerId == request.auth.uid
+
+        && request.resource.data.packageId is string
+        && exists(
+          /databases/$(database)/documents/service_packages/$(request.resource.data.packageId)
+        )
+
+        && request.resource.data.workshopId is string
+        && exists(
+          /databases/$(database)/documents/workshops/$(request.resource.data.workshopId)
+        )
+
+        && get(
+          /databases/$(database)/documents/service_packages/$(request.resource.data.packageId)
+        ).data.workshopId == request.resource.data.workshopId
+
+        && get(
+          /databases/$(database)/documents/service_packages/$(request.resource.data.packageId)
+        ).data.ownerId == request.resource.data.ownerId
+
+        && get(
+          /databases/$(database)/documents/workshops/$(request.resource.data.workshopId)
+        ).data.ownerId == request.resource.data.ownerId
+
+        // Price must match the selected package.
+        && validPositivePrice(request.resource.data.priceSnapshot)
+
+        && request.resource.data.priceSnapshot == get(
+          /databases/$(database)/documents/service_packages/$(request.resource.data.packageId)
+        ).data.fixedPrice;
+
+      // Temporarily disabled until we verify appointment
+      // status transitions and editable fields.
+      allow update, delete: if false;
+    }
+  }
+}

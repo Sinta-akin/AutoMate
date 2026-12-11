@@ -1,1 +1,14 @@
- 
+@'
+
+# Flutter / Dart generated files
+.dart_tool/
+.packages
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+# IDE
+.idea/
+*.iml
+'@ | Add-Content .gitignore
