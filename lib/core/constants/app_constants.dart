@@ -17,6 +17,16 @@ abstract class AppConstants {
   static const String myBookings = '/my-bookings';
   static const String ownerRentalRequests = '/owner-rental-requests';
 
+  // Service Marketplace routes (M3: US-M3-25, US-M3-26, US-M3-27)
+
+  static const String workshopRegistration = '/workshop-registration';
+  static const String workshopProfile = '/workshop-profile';
+  static const String editWorkshopProfile = '/edit-workshop-profile';
+  static const String workshopBrowse = '/workshop-browse';
+  static const String createServicePackage = '/create-service-package';
+  static const String editServicePackage = '/edit-service-package';
+  static const String serviceAppointments = '/service-appointments';
+
   // MARK: - Asset paths
 
   static const String logo = 'assets/images/logo.png';
