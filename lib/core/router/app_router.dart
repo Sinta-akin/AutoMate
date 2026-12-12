@@ -16,6 +16,9 @@ import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart
 import 'package:automate/features/rental_booking/view/screens/rental_booking_screen.dart';
 import 'package:automate/features/rental_booking/view/screens/renter_bookings_screen.dart';
 import 'package:automate/features/rental_booking/view/screens/owner_rental_requests_screen.dart';
+import 'package:automate/models/workshop_model.dart';
+import 'package:automate/views/workshop/workshop_browse_screen.dart';
+import 'package:automate/views/workshop/workshop_details_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
 /// Application router using named routes.
@@ -135,6 +138,35 @@ class AppRouter {
       case AppConstants.ownerRentalRequests:
         return MaterialPageRoute(
           builder: (_) => const OwnerRentalRequestsScreen(),
+          settings: settings,
+        );
+      case AppConstants.workshopBrowse:
+        return MaterialPageRoute(
+          builder: (_) => const WorkshopBrowseScreen(),
+          settings: settings,
+        );
+      case AppConstants.workshopDetails:
+        final args = settings.arguments;
+        final workshop = args as Workshop;
+        return MaterialPageRoute(
+          builder: (_) => WorkshopDetailsScreen(workshop: workshop),
+          settings: settings,
+        );
+      case AppConstants.servicePackageSelection:
+        final args = settings.arguments;
+        final workshop = args is Map<String, dynamic> ? args['workshop'] as Workshop : null;
+        final packages = args is Map<String, dynamic> ? (args['packages'] as List).map((e) => e as ServicePackage).toList() : null;
+        if (workshop != null && packages != null) {
+          return MaterialPageRoute(
+            builder: (_) => ServicePackageSelectionScreen(
+              workshop: workshop,
+              servicePackages: packages,
+            ),
+            settings: settings,
+          );
+        }
+        return MaterialPageRoute(
+          builder: (_) => WorkshopBrowseScreen(),
           settings: settings,
         );
       default:

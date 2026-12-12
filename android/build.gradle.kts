@@ -1,10 +1,15 @@
+plugins {
+    id("com.android.application") version "9.0.1" apply false
+    id("com.google.gms.google-services") version "4.4.4" apply false
+    id("org.jetbrains.kotlin.android") version "2.4.0" apply false
+}
+
 allprojects {
     repositories {
         google()
         mavenCentral()
     }
 }
-id("com.google.gms.google-services") version "4.6.0" apply false
 
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
@@ -16,6 +21,14 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
+
+subprojects {
+    afterEvaluate {
+        extensions.findByType<com.android.build.gradle.LibraryExtension>()?.compileSdk = 36
+        extensions.findByType<com.android.build.gradle.BaseExtension>()?.compileSdkVersion(36)
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(":app")
 }
