@@ -1,15 +1,18 @@
-import 'package:automate/features/preferences/presentation/screens/vehicle_questionnaire_screen.dart';
-import 'package:automate/features/preferences/presentation/screens/category_selection_screen.dart';
-import 'package:automate/features/vehicles/data/vehicle_data.dart';
-import 'package:automate/features/vehicles/domain/vehicle.dart';
-import 'package:automate/features/vehicles/presentation/screens/vehicle_details_screen.dart';import 'package:flutter/material.dart';
-import 'package:automate/features/auth/presentation/screens/login_screen.dart';
-import 'package:automate/features/auth/presentation/screens/register_screen.dart';
-import 'package:automate/features/auth/presentation/screens/email_verification_screen.dart';
-import 'package:automate/features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:automate/features/auth/presentation/screens/role_selection_screen.dart';
-import 'package:automate/features/auth/presentation/screens/welcome_back_screen.dart';
-import 'package:automate/features/landing/presentation/screens/landing_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:automate/views/login_screen.dart';
+import 'package:automate/views/register_screen.dart';
+import 'package:automate/views/email_verification_screen.dart';
+import 'package:automate/views/forgot_password_screen.dart';
+import 'package:automate/views/role_selection_screen.dart';
+import 'package:automate/views/welcome_back_screen.dart';
+import 'package:automate/views/landing_screen.dart';
+import 'package:automate/views/vehicle_questionnaire_screen.dart';
+import 'package:automate/views/category_selection_screen.dart';
+import 'package:automate/models/vehicle_data.dart';
+import 'package:automate/models/vehicle.dart';
+import 'package:automate/views/vehicle_details_screen.dart';
+import 'package:automate/views/owner_booking_requests_screen.dart';
+import 'package:automate/views/owner_availability_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
 /// Application router using named routes.
@@ -63,9 +66,20 @@ class AppRouter {
         );
       case AppConstants.vehicleDetails:
         final args = settings.arguments;
+        // Falls back to the first sample vehicle if no Vehicle is passed.
         final vehicle = args is Vehicle ? args : VehicleData.vehicles.first;
         return MaterialPageRoute(
           builder: (_) => VehicleDetailsScreen(vehicle: vehicle),
+          settings: settings,
+        );
+      case AppConstants.ownerBookings:
+        return MaterialPageRoute(
+          builder: (_) => const OwnerBookingRequestsScreen(),
+          settings: settings,
+        );
+      case AppConstants.ownerAvailability:
+        return MaterialPageRoute(
+          builder: (_) => const OwnerAvailabilityScreen(),
           settings: settings,
         );
       default:

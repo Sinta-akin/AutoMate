@@ -12,6 +12,11 @@ abstract class AppConstants {
   static const String vehiclePreferences = '/vehicle-preferences';
   static const String categorySelection = '/category-selection';
   static const String vehicleDetails = '/vehicle-details';
+  static const String ownerBookings = '/owner-bookings';
+  static const String ownerAvailability = '/owner-availability';
+  static const String workshopRequests = '/workshop-requests';
+  static const String serviceTracking = '/service-tracking';
+  static const String maintenanceHistory = '/maintenance-history';
 
   // MARK: - Asset paths
 
