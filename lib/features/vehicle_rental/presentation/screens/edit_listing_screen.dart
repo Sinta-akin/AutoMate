@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/core/widgets/common_widgets.dart';
-import 'package:automate/features/vehicle_rental/models/vehicle_listing.dart';
+import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
 import 'package:automate/features/vehicle_rental/services/vehicle_service.dart';
 
 /// Screen for editing or deleting an existing vehicle rental listing.
@@ -26,7 +26,7 @@ import 'package:automate/features/vehicle_rental/services/vehicle_service.dart';
 /// - Navigator.pop with result to tell the caller something changed
 class EditListingScreen extends StatefulWidget {
   /// The listing to edit is passed in from the previous screen.
-  final VehicleListing listing;
+  final RentalVehicleModel listing;
 
   const EditListingScreen({super.key, required this.listing});
 
@@ -67,7 +67,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
         TextEditingController(text: widget.listing.description);
     _locationController =
         TextEditingController(text: widget.listing.pickupLocation);
-    _existingImagePaths = List.from(widget.listing.imagePaths);
+    _existingImagePaths = List.from(widget.listing.effectiveImageUrls);
   }
 
   @override
