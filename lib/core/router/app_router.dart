@@ -1,3 +1,4 @@
+import 'package:automate/features/knowledge_base/views/screens/knowledge_base_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:automate/features/auth/presentation/screens/login_screen.dart';
@@ -330,6 +331,11 @@ class AppRouter {
           settings: settings,
         );
 
+            case AppConstants.knowledgeBase:
+        return MaterialPageRoute(
+          builder: (_) => const KnowledgeBaseScreen(),
+          settings: settings,
+        );
       default:
         return MaterialPageRoute(
           builder: (_) => const LandingScreen(),

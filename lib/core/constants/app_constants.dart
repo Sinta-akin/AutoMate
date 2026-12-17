@@ -29,6 +29,16 @@ abstract class AppConstants {
   static const String searchVehicles = '/search-vehicles';
   static const String serviceAppointment = '/service-appointment';
 
+  // Service Marketplace feature routes (from dev)
+  static const String workshopRegistration = '/workshop-registration';
+  static const String workshopProfile = '/workshop-profile';
+  static const String editWorkshopProfile = '/edit-workshop-profile';
+  static const String workshopBrowse = '/workshop-browse';
+  static const String createServicePackage = '/create-service-package';
+  static const String editServicePackage = '/edit-service-package';
+  static const String serviceAppointments = '/service-appointments';
+  static const String knowledgeBase = '/knowledge-base';
+
   // MARK: - Asset paths
 
   static const String logo = 'assets/images/logo.png';
