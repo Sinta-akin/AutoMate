@@ -7,6 +7,7 @@ import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/view_models/preferences_view_model.dart';
 import 'package:automate/view_models/verification_view_model.dart';
 import 'package:automate/view_models/bookings_view_model.dart';
+import 'package:automate/view_models/chat_view_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,7 @@ class AutoMateApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => PreferencesViewModel()),
         ChangeNotifierProvider(create: (_) => VerificationViewModel()),
         ChangeNotifierProvider(create: (_) => BookingsViewModel()),
+        ChangeNotifierProvider(create: (_) => ChatViewModel()),
       ],
       child: MaterialApp(
         title: 'AutoMate',

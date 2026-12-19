@@ -19,6 +19,7 @@ import 'package:automate/features/rental_booking/view/screens/owner_rental_reque
 import 'package:automate/models/workshop_model.dart';
 import 'package:automate/views/workshop/workshop_browse_screen.dart';
 import 'package:automate/views/workshop/workshop_details_screen.dart';
+import 'package:automate/views/chat/chat_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
 /// Application router using named routes.
@@ -167,6 +168,11 @@ class AppRouter {
         }
         return MaterialPageRoute(
           builder: (_) => WorkshopBrowseScreen(),
+          settings: settings,
+        );
+      case AppConstants.chat:
+        return MaterialPageRoute(
+          builder: (_) => const ChatScreen(),
           settings: settings,
         );
       default:

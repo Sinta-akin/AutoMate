@@ -21,6 +21,7 @@ abstract class AppConstants {
   static const String workshopBrowse = '/workshop-browse';
   static const String workshopDetails = '/workshop-details';
   static const String servicePackageSelection = '/service-package-selection';
+  static const String chat = '/chat';
 
   // MARK: - Asset paths
 
