@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/core/widgets/common_widgets.dart';
-import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
-
-import 'package:automate/features/vehicle_rental/viewmodel/vehicle_search_viewmodel.dart';
+import 'package:automate/features/vehicle_rental/models/vehicle_listing.dart';
+import 'package:automate/features/vehicle_rental/services/vehicle_service.dart';
+import 'package:automate/features/vehicle_rental/viewmodels/vehicle_search_viewmodel.dart';
 
 /// Screen for searching and filtering available rental vehicles.
 ///
@@ -63,7 +63,7 @@ class _SearchVehiclesScreenState extends State<SearchVehiclesScreen> {
       builder: (_) => _FilterBottomSheet(
         initialMinPrice: _viewModel.minPrice,
         initialMaxPrice: _viewModel.maxPrice,
-        initialCategories: _viewModel.selectedCategories.toList(),
+        initialCategories: _viewModel.selectedCategories,
         initialMinSeats: _viewModel.minSeats,
         onApply: (minPrice, maxPrice, categories, minSeats) {
           _viewModel.applyFilters(
@@ -332,7 +332,7 @@ class _EmptySearchState extends StatelessWidget {
 
 // ── Vehicle Search Result Card ────────────────────────────────────────────
 class _SearchVehicleCard extends StatelessWidget {
-  final RentalVehicleModel vehicle;
+  final VehicleListing vehicle;
 
   const _SearchVehicleCard({required this.vehicle});
 
@@ -387,7 +387,7 @@ class _SearchVehicleCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          (vehicle.category ?? 'SUV'),
+                          vehicle.category,
                           style: const TextStyle(
                             color: AppTheme.primaryBlue,
                             fontSize: 11,
@@ -464,8 +464,8 @@ class _SearchVehicleCard extends StatelessWidget {
   }
 
   Widget _buildThumbnail() {
-    if (vehicle.effectiveImageUrls.isNotEmpty) {
-      final path = vehicle.effectiveImageUrls.first;
+    if (vehicle.imagePaths.isNotEmpty) {
+      final path = vehicle.imagePaths.first;
       final isLocal = path.startsWith('/') || path.contains(':\\');
       final file = File(path);
       if (isLocal && file.existsSync()) {
@@ -622,7 +622,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: VehicleSearchViewModel.categories.map((category) {
+                children: VehicleService.categories.map((category) {
                   final isSelected = _selectedCategories.contains(category);
                   return FilterChip(
                     label: Text(category),

@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/core/widgets/common_widgets.dart';
-import 'package:automate/features/vehicle_rental/repository/vehicle_rental_repository.dart';
+import 'package:automate/features/vehicle_rental/services/vehicle_service.dart';
 
 /// Screen for creating a new vehicle rental listing.
 ///
@@ -48,7 +48,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   // Max images allowed per listing (Acceptance Criteria: max 6)
   static const int _maxImages = 6;
 
-  final _vehicleRepository = VehicleRentalRepository();
+  final _vehicleService = VehicleService();
   final _imagePicker = ImagePicker();
 
   // ── Dispose: always clean up controllers to prevent memory leaks ────
@@ -114,7 +114,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await _vehicleRepository.createListing(
+      await _vehicleService.createListing(
         title: _titleController.text.trim(),
         pricePerDay: double.parse(_priceController.text.trim()),
         seats: int.parse(_seatsController.text.trim()),

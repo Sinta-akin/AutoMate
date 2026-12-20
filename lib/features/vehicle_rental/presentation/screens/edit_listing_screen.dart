@@ -1,12 +1,11 @@
-import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
-import 'package:automate/features/vehicle_rental/repository/vehicle_rental_repository.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/core/widgets/common_widgets.dart';
-
+import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
+import 'package:automate/features/vehicle_rental/services/vehicle_service.dart';
 
 /// Screen for editing or deleting an existing vehicle rental listing.
 ///
@@ -52,7 +51,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
 
   static const int _maxImages = 6;
 
-  final VehicleRentalRepository _vehicleRepository = VehicleRentalRepository();
+  final _vehicleService = VehicleService();
   final _imagePicker = ImagePicker();
 
   @override
@@ -125,7 +124,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
         ..._newImages.map((f) => f.path),
       ];
 
-      await _vehicleRepository.updateListing(
+      await _vehicleService.updateListing(
         id: widget.listing.id,
         title: _titleController.text.trim(),
         pricePerDay: double.parse(_priceController.text.trim()),
@@ -212,7 +211,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
     setState(() => _isDeleting = true);
 
     try {
-      await _vehicleRepository.deleteListing(widget.listing.id);
+      await _vehicleService.deleteListing(widget.listing.id);
       if (!mounted) return;
       _showSnackBar('Listing deleted.');
       // Pass 'deleted' string so MyListingsScreen knows what happened

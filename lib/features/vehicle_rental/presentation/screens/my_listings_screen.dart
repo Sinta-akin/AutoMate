@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/core/widgets/common_widgets.dart';
-import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
-import 'package:automate/features/vehicle_rental/repository/vehicle_rental_repository.dart';
+import 'package:automate/features/vehicle_rental/models/vehicle_listing.dart';
+import 'package:automate/features/vehicle_rental/services/vehicle_service.dart';
 
 /// Screen showing all listings created by the current vehicle owner.
 ///
@@ -27,11 +27,11 @@ class MyListingsScreen extends StatefulWidget {
 }
 
 class _MyListingsScreenState extends State<MyListingsScreen> {
-  final VehicleRentalRepository _vehicleRepository = VehicleRentalRepository();
+  final _vehicleService = VehicleService();
 
   // The list of listings is stored here in state.
   // Every time we create/edit/delete we call _loadListings() to refresh.
-  List<RentalVehicleModel> _listings = [];
+  List<VehicleListing> _listings = [];
 
   @override
   void initState() {
@@ -39,12 +39,10 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     _loadListings();
   }
 
-  /// Fetches listings from the repository and updates the UI.
-  Future<void> _loadListings() async {
-    final items = await _vehicleRepository.getMyListings();
-    if (!mounted) return;
+  /// Fetches listings from the service and updates the UI.
+  void _loadListings() {
     setState(() {
-      _listings = items;
+      _listings = List.from(_vehicleService.getMyListings());
     });
   }
 
@@ -58,7 +56,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   }
 
   /// Navigates to EditListingScreen passing the selected listing as an argument.
-  Future<void> _goToEdit(RentalVehicleModel listing) async {
+  Future<void> _goToEdit(VehicleListing listing) async {
     // We use pushNamed with arguments — the router extracts it in onGenerateRoute.
     final result = await Navigator.pushNamed(
       context,
@@ -165,7 +163,7 @@ class _EmptyState extends StatelessWidget {
 /// Shows a summary card for one vehicle listing.
 /// Tapping it opens the Edit screen.
 class _ListingCard extends StatelessWidget {
-  final RentalVehicleModel listing;
+  final VehicleListing listing;
   final VoidCallback onTap;
 
   const _ListingCard({required this.listing, required this.onTap});
@@ -302,9 +300,9 @@ class _ListingCard extends StatelessWidget {
   }
 
   Widget _buildCoverImage() {
-    if (listing.effectiveImageUrls.isNotEmpty) {
-      final path = listing.effectiveImageUrls.first;
-      final isLocal = path.startsWith('http://') || path.startsWith('https://');
+    if (listing.imagePaths.isNotEmpty) {
+      final path = listing.imagePaths.first;
+      final isLocal = path.startsWith('/') || path.contains(':\\');
       final file = File(path);
 
       if (isLocal && file.existsSync()) {
