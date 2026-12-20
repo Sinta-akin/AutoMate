@@ -1,4 +1,3 @@
-
 /// Centralized app constants extracted from the Figma design and requirements.
 abstract class AppConstants {
   // Navigation routes
@@ -10,7 +9,6 @@ abstract class AppConstants {
   static const String forgotPassword = '/forgot-password';
   static const String roleSelection = '/role-selection';
   static const String welcomeBack = '/welcome-back';
-<<<<<<< HEAD
   static const String preferences = '/preferences';
   static const String verification = '/verification';
   static const String devMenu = '/dev-menu';
@@ -32,7 +30,6 @@ abstract class AppConstants {
   static const String workshopRequests = '/workshop-requests';
   static const String serviceTracking = '/service-tracking';
   static const String maintenanceHistory = '/maintenance-history';
->>>>>>> origin/dev
 
   // Asset paths
 

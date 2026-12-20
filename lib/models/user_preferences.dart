@@ -27,6 +27,12 @@ class UserPreferences {
     required this.updatedAt,
   });
 
+  // Singular getters for screen compatibility
+  String get vehicleType => vehicleTypes.isNotEmpty ? vehicleTypes.first : '';
+  String get primaryUse => primaryUseCase;
+  double get minBudget => budgetMin;
+  double get maxBudget => budgetMax;
+
   Map<String, dynamic> toJson() => {
     'userId': userId,
     'vehicleTypes': vehicleTypes,
