@@ -9,6 +9,8 @@ class UserPreferences {
   final double budgetMax;
   final String primaryUseCase;
   final List<String> mustHaveFeatures;
+  final Set<String> categoryIds;
+  final bool questionnaireCompleted;
   final DateTime updatedAt;
 
   UserPreferences({
@@ -20,6 +22,8 @@ class UserPreferences {
     required this.budgetMax,
     required this.primaryUseCase,
     required this.mustHaveFeatures,
+    this.categoryIds = const {},
+    this.questionnaireCompleted = false,
     required this.updatedAt,
   });
 
@@ -32,6 +36,8 @@ class UserPreferences {
     'budgetMax': budgetMax,
     'primaryUseCase': primaryUseCase,
     'mustHaveFeatures': mustHaveFeatures,
+    'categoryIds': categoryIds.toList(),
+    'questionnaireCompleted': questionnaireCompleted,
     'updatedAt': Timestamp.fromDate(updatedAt),
   };
 
@@ -45,6 +51,10 @@ class UserPreferences {
         budgetMax: (json['budgetMax'] ?? 100000).toDouble(),
         primaryUseCase: json['primaryUseCase'] ?? 'Daily commute',
         mustHaveFeatures: List<String>.from(json['mustHaveFeatures'] ?? []),
+        categoryIds: json['categoryIds'] != null
+            ? Set<String>.from(json['categoryIds'])
+            : {},
+        questionnaireCompleted: json['questionnaireCompleted'] ?? false,
         updatedAt: (json['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       );
 
@@ -57,6 +67,8 @@ class UserPreferences {
         budgetMax: 75000,
         primaryUseCase: 'Daily commute',
         mustHaveFeatures: [],
+        categoryIds: {},
+        questionnaireCompleted: false,
         updatedAt: DateTime.now(),
       );
 
@@ -68,6 +80,8 @@ class UserPreferences {
     double? budgetMax,
     String? primaryUseCase,
     List<String>? mustHaveFeatures,
+    Set<String>? categoryIds,
+    bool? questionnaireCompleted,
   }) {
     return UserPreferences(
       userId: userId,
@@ -78,6 +92,9 @@ class UserPreferences {
       budgetMax: budgetMax ?? this.budgetMax,
       primaryUseCase: primaryUseCase ?? this.primaryUseCase,
       mustHaveFeatures: mustHaveFeatures ?? this.mustHaveFeatures,
+      categoryIds: categoryIds ?? this.categoryIds,
+      questionnaireCompleted:
+      questionnaireCompleted ?? this.questionnaireCompleted,
       updatedAt: DateTime.now(),
     );
   }

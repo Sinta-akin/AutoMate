@@ -1,6 +1,7 @@
+
 /// Centralized app constants extracted from the Figma design and requirements.
 abstract class AppConstants {
-  // MARK: - Navigation routes
+  // Navigation routes
 
   static const String landing = '/';
   static const String login = '/login';
@@ -9,6 +10,7 @@ abstract class AppConstants {
   static const String forgotPassword = '/forgot-password';
   static const String roleSelection = '/role-selection';
   static const String welcomeBack = '/welcome-back';
+<<<<<<< HEAD
   static const String preferences = '/preferences';
   static const String verification = '/verification';
   static const String devMenu = '/dev-menu';
@@ -22,8 +24,17 @@ abstract class AppConstants {
   static const String workshopDetails = '/workshop-details';
   static const String servicePackageSelection = '/service-package-selection';
   static const String chat = '/chat';
+  static const String vehiclePreferences = '/vehicle-preferences';
+  static const String categorySelection = '/category-selection';
+  static const String vehicleDetails = '/vehicle-details';
+  static const String ownerBookings = '/owner-bookings';
+  static const String ownerAvailability = '/owner-availability';
+  static const String workshopRequests = '/workshop-requests';
+  static const String serviceTracking = '/service-tracking';
+  static const String maintenanceHistory = '/maintenance-history';
+>>>>>>> origin/dev
 
-  // MARK: - Asset paths
+  // Asset paths
 
   static const String logo = 'assets/images/logo.png';
   static const String landingHeroImage = 'assets/images/landing_hero.png';
@@ -32,14 +43,15 @@ abstract class AppConstants {
   static const String vehicleOwnerIcon = 'assets/icons/vehicle_owner.png';
   static const String workshopIcon = 'assets/icons/workshop.png';
 
-  // MARK: - Validation messages
+  // Validation messages
 
   static const String requiredField = 'This field is required';
   static const String invalidEmail = 'Please enter a valid email address';
-  static const String passwordTooShort = 'Password must be at least 8 characters';
+  static const String passwordTooShort =
+      'Password must be at least 8 characters';
   static const String passwordMismatch = 'Passwords do not match';
 
-  // MARK: - Simulated credentials
+  // Simulated credentials
 
   static const String simulatedEmail = 'arjun.kumar@example.com';
   static const String simulatedPassword = 'password123';

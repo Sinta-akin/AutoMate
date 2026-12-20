@@ -35,7 +35,7 @@ class FirebaseWorkshopRepository implements WorkshopRepository {
     FirebaseFirestore? firestore,
     String? authUserId,
   })  : _firestoreOverride = firestore,
-        _authUserIdOverride = authUserId;
+            _authUserIdOverride = authUserId;
 
   FirebaseFirestore get _firestore =>
       _firestoreOverride ?? FirebaseFirestore.instance;

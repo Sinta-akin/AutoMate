@@ -11,9 +11,7 @@ import 'package:automate/view_models/chat_view_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp();
-  }
+  await Firebase.initializeApp();
   runApp(const AutoMateApp());
 }
 

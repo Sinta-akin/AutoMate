@@ -48,6 +48,7 @@ class DevMenuScreen extends StatelessWidget {
               const SizedBox(height: 24),
 
               // ── Feature cards ──────────────────────────────────────
+
               _FeatureCard(
                 icon: Icons.person_outline,
                 iconColor: AppTheme.primaryBlue,
@@ -126,6 +127,54 @@ class DevMenuScreen extends StatelessWidget {
                 subtitle: 'Conversational assistant for bookings & services',
                 tag: 'AI-CHAT',
                 onTap: () => Navigator.pushNamed(context, AppConstants.chat),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.add_business_outlined,
+                iconColor: AppTheme.primaryBlue,
+                title: 'Register Workshop',
+                subtitle: 'Create a Workshop Owner profile',
+                tag: 'US-M3-25',
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppConstants.workshopRegistration,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.car_repair_outlined,
+                iconColor: AppTheme.accentOrange,
+                title: 'My Workshop Profile',
+                subtitle: 'View/edit workshop & manage packages',
+                tag: 'M3-25..27',
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppConstants.workshopProfile,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.storefront_outlined,
+                iconColor: AppTheme.successGreen,
+                title: 'Browse Workshops',
+                subtitle: 'Explore workshops & fixed-price packages',
+                tag: 'M3-BROWSE',
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppConstants.workshopBrowse,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.receipt_long_outlined,
+                iconColor: AppTheme.primaryBlue,
+                title: 'Service Appointments',
+                subtitle: 'View booked service snapshots',
+                tag: 'US-M3-27',
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppConstants.serviceAppointments,
+                ),
               ),
               const SizedBox(height: 40),
             ],

@@ -36,13 +36,19 @@ class BookingModel {
   final String itemTitle;
   final String? itemImageUrl;
   final String bookingType; // 'rental' or 'service'
-  final Timestamp startDate;
-  final Timestamp endDate;
+  final String vehicleId;
+  final String vehicleTitle;
+  final String renterId;
+  final String renterName;
+  final String ownerId;
+  final String ownerName;
+  final num dailyPrice;
   final num totalPrice;
   final String status; // 'pending', 'confirmed', 'active', 'completed', 'cancelled'
   final List<StatusHistoryEntry> statusHistory;
   final Timestamp createdAt;
   final Timestamp updatedAt;
+  final String? notes;
 
   const BookingModel({
     required this.bookingId,
@@ -52,13 +58,19 @@ class BookingModel {
     required this.itemTitle,
     this.itemImageUrl,
     required this.bookingType,
-    required this.startDate,
-    required this.endDate,
+    required this.vehicleId,
+    required this.vehicleTitle,
+    required this.renterId,
+    required this.renterName,
+    required this.ownerId,
+    required this.ownerName,
+    required this.dailyPrice,
     required this.totalPrice,
     required this.status,
     required this.statusHistory,
     required this.createdAt,
     required this.updatedAt,
+    this.notes,
   });
 
   factory BookingModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -76,13 +88,19 @@ class BookingModel {
       itemTitle: data['itemTitle'] ?? 'Untitled Listing',
       itemImageUrl: data['itemImageUrl'],
       bookingType: data['bookingType'] ?? 'rental',
-      startDate: data['startDate'] ?? Timestamp.now(),
-      endDate: data['endDate'] ?? Timestamp.now(),
+      vehicleId: data['vehicleId'] ?? '',
+      vehicleTitle: data['vehicleTitle'] ?? '',
+      renterId: data['renterId'] ?? '',
+      renterName: data['renterName'] ?? '',
+      ownerId: data['ownerId'] ?? '',
+      ownerName: data['ownerName'] ?? '',
+      dailyPrice: (data['dailyPrice'] ?? 0).toDouble(),
       totalPrice: data['totalPrice'] ?? 0,
       status: data['status'] ?? 'pending',
       statusHistory: history,
       createdAt: data['createdAt'] ?? Timestamp.now(),
       updatedAt: data['updatedAt'] ?? Timestamp.now(),
+      notes: data['notes'],
     );
   }
 
@@ -94,13 +112,19 @@ class BookingModel {
       'itemTitle': itemTitle,
       'itemImageUrl': itemImageUrl,
       'bookingType': bookingType,
-      'startDate': startDate,
-      'endDate': endDate,
+      'vehicleId': vehicleId,
+      'vehicleTitle': vehicleTitle,
+      'renterId': renterId,
+      'renterName': renterName,
+      'ownerId': ownerId,
+      'ownerName': ownerName,
+      'dailyPrice': dailyPrice,
       'totalPrice': totalPrice,
       'status': status,
       'statusHistory': statusHistory.map((e) => e.toMap()).toList(),
       'createdAt': createdAt,
       'updatedAt': updatedAt,
+      'notes': notes,
     };
   }
 
@@ -108,6 +132,7 @@ class BookingModel {
     String? status,
     List<StatusHistoryEntry>? statusHistory,
     Timestamp? updatedAt,
+    String? notes,
   }) {
     return BookingModel(
       bookingId: bookingId,
@@ -117,13 +142,26 @@ class BookingModel {
       itemTitle: itemTitle,
       itemImageUrl: itemImageUrl,
       bookingType: bookingType,
-      startDate: startDate,
-      endDate: endDate,
+      vehicleId: vehicleId,
+      vehicleTitle: vehicleTitle,
+      renterId: renterId,
+      renterName: renterName,
+      ownerId: ownerId,
+      ownerName: ownerName,
+      dailyPrice: dailyPrice,
       totalPrice: totalPrice,
       status: status ?? this.status,
       statusHistory: statusHistory ?? this.statusHistory,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      notes: notes ?? this.notes,
     );
   }
+
+  int get totalDays =>
+      updatedAt.toDate().difference(createdAt.toDate()).inDays + 1;
+
+  bool get isPending => status == 'pending';
+  bool get isApproved => status == 'approved';
+  bool get isRejected => status == 'rejected';
 }

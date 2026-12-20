@@ -112,13 +112,19 @@ class BookingRepository {
         itemTitle: itemTitle,
         itemImageUrl: itemImageUrl,
         bookingType: bookingType,
-        startDate: startTs,
-        endDate: endTs,
+        vehicleId: '',
+        vehicleTitle: '',
+        renterId: '',
+        renterName: '',
+        ownerId: '',
+        ownerName: '',
+        dailyPrice: 0,
         totalPrice: totalPrice,
         status: 'pending',
         statusHistory: [historyEntry],
         createdAt: now,
         updatedAt: now,
+        notes: '',
       );
 
       transaction.set(docRef, booking.toFirestore());
