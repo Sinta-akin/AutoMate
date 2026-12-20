@@ -1,6 +1,7 @@
+
 /// Centralized app constants extracted from the Figma design and requirements.
 abstract class AppConstants {
-  // MARK: - Navigation routes
+  // Navigation routes
 
   static const String landing = '/';
   static const String login = '/login';
@@ -18,7 +19,7 @@ abstract class AppConstants {
   static const String serviceTracking = '/service-tracking';
   static const String maintenanceHistory = '/maintenance-history';
 
-  // MARK: - Asset paths
+  // Asset paths
 
   static const String logo = 'assets/images/logo.png';
   static const String landingHeroImage = 'assets/images/landing_hero.png';
@@ -27,14 +28,15 @@ abstract class AppConstants {
   static const String vehicleOwnerIcon = 'assets/icons/vehicle_owner.png';
   static const String workshopIcon = 'assets/icons/workshop.png';
 
-  // MARK: - Validation messages
+  // Validation messages
 
   static const String requiredField = 'This field is required';
   static const String invalidEmail = 'Please enter a valid email address';
-  static const String passwordTooShort = 'Password must be at least 8 characters';
+  static const String passwordTooShort =
+      'Password must be at least 8 characters';
   static const String passwordMismatch = 'Passwords do not match';
 
-  // MARK: - Simulated credentials
+  // Simulated credentials
 
   static const String simulatedEmail = 'arjun.kumar@example.com';
   static const String simulatedPassword = 'password123';

@@ -1,3 +1,9 @@
+import 'package:automate/features/vehicle_rental/presentation/screens/create_listing_screen.dart';
+import 'package:automate/features/vehicle_rental/presentation/screens/edit_listing_screen.dart';
+import 'package:automate/features/vehicle_rental/presentation/screens/my_listings_screen.dart';
+import 'package:automate/features/vehicle_rental/presentation/screens/owner_dashboard_screen.dart';
+import 'package:automate/features/vehicle_rental/presentation/screens/search_vehicles_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:automate/views/login_screen.dart';
 import 'package:automate/views/register_screen.dart';
@@ -14,6 +20,14 @@ import 'package:automate/views/vehicle_details_screen.dart';
 import 'package:automate/views/owner_booking_requests_screen.dart';
 import 'package:automate/views/owner_availability_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
+import 'package:automate/features/service_marketplace/model/service_package_model.dart';
+import 'package:automate/features/service_marketplace/model/workshop_model.dart';
+import 'package:automate/features/service_marketplace/view/screens/edit_workshop_profile_screen.dart';
+import 'package:automate/features/service_marketplace/view/screens/service_appointments_screen.dart';
+import 'package:automate/features/service_marketplace/view/screens/workshop_browse_screen.dart';
+import 'package:automate/features/service_marketplace/view/screens/workshop_profile_screen.dart';
+import 'package:automate/features/service_marketplace/view/screens/workshop_registration_screen.dart';
+import 'package:automate/features/verification/presentation/screens/verification_screen.dart';
 
 /// Application router using named routes.
 class AppRouter {
@@ -24,31 +38,37 @@ class AppRouter {
           builder: (_) => const LandingScreen(),
           settings: settings,
         );
+
       case AppConstants.login:
         return MaterialPageRoute(
           builder: (_) => const LoginScreen(),
           settings: settings,
         );
+
       case AppConstants.register:
         return MaterialPageRoute(
           builder: (_) => const RegisterScreen(),
           settings: settings,
         );
+
       case AppConstants.emailVerification:
         return MaterialPageRoute(
           builder: (_) => const EmailVerificationScreen(),
           settings: settings,
         );
+
       case AppConstants.forgotPassword:
         return MaterialPageRoute(
           builder: (_) => const ForgotPasswordScreen(),
           settings: settings,
         );
+
       case AppConstants.roleSelection:
         return MaterialPageRoute(
           builder: (_) => const RoleSelectionScreen(),
           settings: settings,
         );
+
       case AppConstants.welcomeBack:
         return MaterialPageRoute(
           builder: (_) => const WelcomeBackScreen(),
