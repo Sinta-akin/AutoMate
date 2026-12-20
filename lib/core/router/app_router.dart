@@ -5,24 +5,20 @@ import 'package:automate/features/vehicle_rental/presentation/screens/owner_dash
 import 'package:automate/features/vehicle_rental/presentation/screens/search_vehicles_screen.dart';
 
 import 'package:flutter/material.dart';
-import 'package:automate/features/service_marketplace/view/screens/service_package_form_screen.dart';
-
-import 'package:automate/features/auth/presentation/screens/login_screen.dart';
-import 'package:automate/features/auth/presentation/screens/register_screen.dart';
-import 'package:automate/features/auth/presentation/screens/email_verification_screen.dart';
-import 'package:automate/features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:automate/features/auth/presentation/screens/role_selection_screen.dart';
-import 'package:automate/features/auth/presentation/screens/welcome_back_screen.dart';
-import 'package:automate/features/landing/presentation/screens/landing_screen.dart';
-import 'package:automate/features/preferences/presentation/screens/preferences_screen.dart';
-import 'package:automate/features/dev/presentation/screens/dev_menu_screen.dart';
-import 'package:automate/features/profile/presentation/screens/profile_screen.dart';
-import 'package:automate/features/profile/presentation/screens/profile_photo_screen.dart';
-import 'package:automate/features/profile/presentation/screens/document_upload_screen.dart';
-import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
-import 'package:automate/features/rental_booking/view/screens/owner_rental_requests_screen.dart';
-import 'package:automate/features/rental_booking/view/screens/rental_booking_screen.dart';
-import 'package:automate/features/rental_booking/view/screens/renter_bookings_screen.dart';
+import 'package:automate/views/login_screen.dart';
+import 'package:automate/views/register_screen.dart';
+import 'package:automate/views/email_verification_screen.dart';
+import 'package:automate/views/forgot_password_screen.dart';
+import 'package:automate/views/role_selection_screen.dart';
+import 'package:automate/views/welcome_back_screen.dart';
+import 'package:automate/views/landing_screen.dart';
+import 'package:automate/views/vehicle_questionnaire_screen.dart';
+import 'package:automate/views/category_selection_screen.dart';
+import 'package:automate/models/vehicle_data.dart';
+import 'package:automate/models/vehicle.dart';
+import 'package:automate/views/vehicle_details_screen.dart';
+import 'package:automate/views/owner_booking_requests_screen.dart';
+import 'package:automate/views/owner_availability_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
 import 'package:automate/features/service_marketplace/model/service_package_model.dart';
 import 'package:automate/features/service_marketplace/model/workshop_model.dart';
@@ -78,253 +74,34 @@ class AppRouter {
           builder: (_) => const WelcomeBackScreen(),
           settings: settings,
         );
-
-      case AppConstants.preferences:
+      case AppConstants.vehiclePreferences:
         return MaterialPageRoute(
-          builder: (_) => const PreferencesScreen(),
+          builder: (_) => const VehicleQuestionnaireScreen(),
           settings: settings,
         );
-
-      case AppConstants.verification:
+      case AppConstants.categorySelection:
         return MaterialPageRoute(
-          builder: (_) => const VerificationScreen(),
+          builder: (_) => const CategorySelectionScreen(),
           settings: settings,
         );
-
-      case AppConstants.devMenu:
-        return MaterialPageRoute(
-          builder: (_) => const DevMenuScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.profile:
-        return MaterialPageRoute(
-          builder: (_) => const ProfileScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.profilePhoto:
-        return MaterialPageRoute(
-          builder: (_) => const ProfilePhotoScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.documentUpload:
+      case AppConstants.vehicleDetails:
         final args = settings.arguments;
-        final returnOnSuccess =
-            args is Map<String, dynamic> && args['returnOnSuccess'] == true;
-
+        // Falls back to the first sample vehicle if no Vehicle is passed.
+        final vehicle = args is Vehicle ? args : VehicleData.vehicles.first;
         return MaterialPageRoute(
-          builder: (_) => DocumentUploadScreen(
-            returnOnSuccess: returnOnSuccess,
-          ),
+          builder: (_) => VehicleDetailsScreen(vehicle: vehicle),
           settings: settings,
         );
-
-      case AppConstants.rentalBooking:
-        final args = settings.arguments;
-        RentalVehicleModel vehicle;
-        DateTime? initialStartDate;
-        DateTime? initialEndDate;
-
-        if (args is RentalVehicleModel) {
-          vehicle = args;
-        } else if (args is Map<String, dynamic> &&
-            args['vehicle'] is RentalVehicleModel) {
-          vehicle = args['vehicle'] as RentalVehicleModel;
-          initialStartDate = args['startDate'] as DateTime?;
-          initialEndDate = args['endDate'] as DateTime?;
-        } else {
-          vehicle = const RentalVehicleModel(
-            id: 'demo_vehicle_01',
-            ownerId: 'demo_owner_01',
-            name: 'Hyundai Creta SX',
-            brand: 'Hyundai',
-            model: 'Creta SX',
-            year: 2023,
-            transmission: 'Automatic',
-            fuelType: 'Petrol',
-            seats: 5,
-            dailyPrice: 2000,
-            location: 'Kathmandu, Nepal',
-          );
-        }
-
+      case AppConstants.ownerBookings:
         return MaterialPageRoute(
-          builder: (_) => RentalBookingScreen(
-            vehicle: vehicle,
-            initialStartDate: initialStartDate,
-            initialEndDate: initialEndDate,
-          ),
+          builder: (_) => const OwnerBookingRequestsScreen(),
           settings: settings,
         );
-
-      case AppConstants.myBookings:
+      case AppConstants.ownerAvailability:
         return MaterialPageRoute(
-          builder: (_) => const RenterBookingsScreen(),
+          builder: (_) => const OwnerAvailabilityScreen(),
           settings: settings,
         );
-
-      case AppConstants.ownerRentalRequests:
-        return MaterialPageRoute(
-          builder: (_) => const OwnerRentalRequestsScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.workshopRegistration:
-        return MaterialPageRoute(
-          builder: (_) => const WorkshopRegistrationScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.workshopProfile:
-        final args = settings.arguments;
-        String? workshopId;
-        WorkshopModel? workshop;
-        if (args is WorkshopModel) {
-          workshop = args;
-          workshopId = args.workshopId;
-        } else if (args is String) {
-          workshopId = args;
-        } else if (args is Map<String, dynamic>) {
-          if (args['workshop'] is WorkshopModel) {
-            workshop = args['workshop'] as WorkshopModel;
-          }
-          workshopId = args['workshopId'] as String? ?? workshop?.workshopId;
-        }
-        return MaterialPageRoute(
-          builder: (_) => WorkshopProfileScreen(
-            workshopId: workshopId,
-            initialWorkshop: workshop,
-          ),
-          settings: settings,
-        );
-
-      case AppConstants.editWorkshopProfile:
-        final args = settings.arguments;
-        if (args is WorkshopModel) {
-          return MaterialPageRoute(
-            builder: (_) => EditWorkshopProfileScreen(workshop: args),
-            settings: settings,
-          );
-        }
-        return MaterialPageRoute(
-          builder: (_) => const WorkshopProfileScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.workshopBrowse:
-        return MaterialPageRoute(
-          builder: (_) => const WorkshopBrowseScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.createServicePackage:
-        final args = settings.arguments;
-        WorkshopModel? workshop;
-        if (args is WorkshopModel) {
-          workshop = args;
-        } else if (args is Map<String, dynamic> &&
-            args['workshop'] is WorkshopModel) {
-          workshop = args['workshop'] as WorkshopModel;
-        }
-        return MaterialPageRoute(
-          builder: (_) => ServicePackageFormScreen(workshop: workshop),
-          settings: settings,
-        );
-
-      case AppConstants.editServicePackage:
-        final args = settings.arguments;
-        ServicePackageModel? package;
-        WorkshopModel? workshop;
-        if (args is ServicePackageModel) {
-          package = args;
-        } else if (args is Map<String, dynamic>) {
-          if (args['package'] is ServicePackageModel) {
-            package = args['package'] as ServicePackageModel;
-          }
-          if (args['workshop'] is WorkshopModel) {
-            workshop = args['workshop'] as WorkshopModel;
-          }
-        }
-        if (package != null) {
-          return MaterialPageRoute(
-            builder: (_) => EditServicePackageScreen(
-              package: package!,
-              workshop: workshop,
-            ),
-            settings: settings,
-          );
-        }
-        return MaterialPageRoute(
-          builder: (_) => const WorkshopProfileScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.serviceAppointments:
-        final args = settings.arguments;
-        String? workshopId;
-        String? workshopName;
-        if (args is Map<String, dynamic>) {
-          workshopId = args['workshopId'] as String?;
-          workshopName = args['workshopName'] as String?;
-        }
-        return MaterialPageRoute(
-          builder: (_) => ServiceAppointmentsScreen(
-            workshopId: workshopId,
-            workshopName: workshopName,
-          ),
-      
-      case AppConstants.createListing:
-        return MaterialPageRoute(
-          builder: (_) => const CreateListingScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.editListing:
-        final args = settings.arguments;
-        RentalVehicleModel listing;
-        if (args is RentalVehicleModel) {
-          listing = args;
-        } else {
-          listing = const RentalVehicleModel(
-            id: 'demo_v_1',
-            ownerId: 'demo_owner_01',
-            name: 'Toyota Corolla 2022',
-            brand: 'Toyota',
-            model: 'Corolla',
-            year: 2022,
-            transmission: 'Automatic',
-            fuelType: 'Petrol',
-            seats: 5,
-            dailyPrice: 2500,
-            location: 'Kathmandu, Thamel',
-          );
-        }
-        return MaterialPageRoute(
-          builder: (_) => EditListingScreen(listing: listing),
-          settings: settings,
-        );
-
-      case AppConstants.myListings:
-        return MaterialPageRoute(
-          builder: (_) => const MyListingsScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.searchVehicles:
-        return MaterialPageRoute(
-          builder: (_) => const SearchVehiclesScreen(),
-          settings: settings,
-        );
-
-      case AppConstants.ownerDashboard:
-      case AppConstants.dashboard:
-        return MaterialPageRoute(
-          builder: (_) => const OwnerDashboardScreen(),
-          settings: settings,
-        );
-
       default:
         return MaterialPageRoute(
           builder: (_) => const LandingScreen(),
