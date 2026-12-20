@@ -256,62 +256,20 @@ class AppRouter {
 
       case AppConstants.editWorkshopProfile:
         final args = settings.arguments;
-        if (args is WorkshopModel) {
-          return MaterialPageRoute(
-            builder: (_) => EditWorkshopProfileScreen(workshop: args),
-            settings: settings,
-          );
-        }
+        // Falls back to the first sample vehicle if no Vehicle is passed.
+        final vehicle = args is Vehicle ? args : VehicleData.vehicles.first;
         return MaterialPageRoute(
-          builder: (_) => const WorkshopProfileScreen(),
+          builder: (_) => VehicleDetailsScreen(vehicle: vehicle),
           settings: settings,
         );
-
-      case AppConstants.workshopBrowse:
+      case AppConstants.ownerBookings:
         return MaterialPageRoute(
-          builder: (_) => const WorkshopBrowseScreen(),
+          builder: (_) => const OwnerBookingRequestsScreen(),
           settings: settings,
         );
-
-      case AppConstants.createServicePackage:
-        final args = settings.arguments;
-        WorkshopModel? workshop;
-        if (args is WorkshopModel) {
-          workshop = args;
-        } else if (args is Map<String, dynamic> &&
-            args['workshop'] is WorkshopModel) {
-          workshop = args['workshop'] as WorkshopModel;
-        }
+      case AppConstants.ownerAvailability:
         return MaterialPageRoute(
-          builder: (_) => ServicePackageFormScreen(workshop: workshop),
-          settings: settings,
-        );
-
-      case AppConstants.editServicePackage:
-        final args = settings.arguments;
-        ServicePackageModel? package;
-        WorkshopModel? workshop;
-        if (args is ServicePackageModel) {
-          package = args;
-        } else if (args is Map<String, dynamic>) {
-          if (args['package'] is ServicePackageModel) {
-            package = args['package'] as ServicePackageModel;
-          }
-          if (args['workshop'] is WorkshopModel) {
-            workshop = args['workshop'] as WorkshopModel;
-          }
-        }
-        if (package != null) {
-          return MaterialPageRoute(
-            builder: (_) => EditServicePackageScreen(
-              package: package!,
-              workshop: workshop,
-            ),
-            settings: settings,
-          );
-        }
-        return MaterialPageRoute(
-          builder: (_) => const WorkshopProfileScreen(),
+          builder: (_) => const OwnerAvailabilityScreen(),
           settings: settings,
         );
 

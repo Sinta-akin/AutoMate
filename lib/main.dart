@@ -1,24 +1,15 @@
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:firebase_core/firebase_core.dart';
 import 'package:automate/core/theme/app_theme.dart';
 import 'package:automate/core/router/app_router.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
-Future<void> main() async {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp();
-  }
-
-  runApp(
-    const ProviderScope(
-      child: AutoMateApp(),
-    ),
-  );
+  await Firebase.initializeApp();
+  runApp(const AutoMateApp());
 }
 
 class AutoMateApp extends StatelessWidget {
