@@ -48,6 +48,7 @@ class DevMenuScreen extends StatelessWidget {
               const SizedBox(height: 24),
 
               // ── Feature cards ──────────────────────────────────────
+
               _FeatureCard(
                 icon: Icons.person_outline,
                 iconColor: AppTheme.primaryBlue,
@@ -108,6 +109,24 @@ class DevMenuScreen extends StatelessWidget {
                   context,
                   AppConstants.ownerRentalRequests,
                 ),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.build_outlined,
+                iconColor: AppTheme.accentOrange,
+                title: 'Workshop Browse',
+                subtitle: 'Find auto workshops & book services',
+                tag: 'WORKSHOP',
+                onTap: () => Navigator.pushNamed(context, AppConstants.workshopBrowse),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.auto_awesome,
+                iconColor: AppTheme.accentOrange,
+                title: 'AI Chatbot',
+                subtitle: 'Conversational assistant for bookings & services',
+                tag: 'AI-CHAT',
+                onTap: () => Navigator.pushNamed(context, AppConstants.chat),
               ),
               const SizedBox(height: 12),
               _FeatureCard(

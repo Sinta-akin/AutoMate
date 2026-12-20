@@ -10,6 +10,20 @@ abstract class AppConstants {
   static const String forgotPassword = '/forgot-password';
   static const String roleSelection = '/role-selection';
   static const String welcomeBack = '/welcome-back';
+<<<<<<< HEAD
+  static const String preferences = '/preferences';
+  static const String verification = '/verification';
+  static const String devMenu = '/dev-menu';
+  static const String profile = '/profile';
+  static const String profilePhoto = '/profile-photo';
+  static const String documentUpload = '/document-upload';
+  static const String rentalBooking = '/rental-booking';
+  static const String myBookings = '/my-bookings';
+  static const String ownerRentalRequests = '/owner-rental-requests';
+  static const String workshopBrowse = '/workshop-browse';
+  static const String workshopDetails = '/workshop-details';
+  static const String servicePackageSelection = '/service-package-selection';
+  static const String chat = '/chat';
   static const String vehiclePreferences = '/vehicle-preferences';
   static const String categorySelection = '/category-selection';
   static const String vehicleDetails = '/vehicle-details';
@@ -18,6 +32,7 @@ abstract class AppConstants {
   static const String workshopRequests = '/workshop-requests';
   static const String serviceTracking = '/service-tracking';
   static const String maintenanceHistory = '/maintenance-history';
+>>>>>>> origin/dev
 
   // Asset paths
 
