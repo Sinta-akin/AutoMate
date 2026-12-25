@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:automate/core/theme/app_theme.dart';
+import 'package:automate/core/themes/app_theme.dart';
 import 'package:automate/features/service_marketplace/model/service_package_model.dart';
 
 /// Card displaying a workshop's fixed-price service package.
@@ -79,8 +79,9 @@ class ServicePackageCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: AppTheme.primaryBlue.withValues(alpha: 0.15),
-                            borderRadius:
-                                BorderRadius.circular(AppTheme.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radiusSm,
+                            ),
                           ),
                           child: Text(
                             package.formattedPrice,
@@ -110,10 +111,7 @@ class ServicePackageCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            package.description,
-            style: AppTheme.bodyMedium,
-          ),
+          Text(package.description, style: AppTheme.bodyMedium),
           if (isOwner) ...[
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),

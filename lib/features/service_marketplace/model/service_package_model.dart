@@ -13,6 +13,10 @@ class ServicePackageModel {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  // Compatibility getters/fields for legacy screens
+  final String? _imageUrl;
+  final List<String> _includedItems;
+
   const ServicePackageModel({
     required this.packageId,
     required this.workshopId,
@@ -23,7 +27,17 @@ class ServicePackageModel {
     required this.estimatedDurationMinutes,
     required this.createdAt,
     required this.updatedAt,
-  });
+    String? imageUrl,
+    List<String> includedItems = const [],
+  }) : _imageUrl = imageUrl,
+       _includedItems = includedItems;
+
+  String get id => packageId;
+  String get name => packageName;
+  String get title => packageName;
+  double get price => fixedPrice;
+  String? get imageUrl => _imageUrl;
+  List<String> get includedItems => _includedItems;
 
   String get formattedPrice =>
       ServiceMarketplaceConstants.formatPrice(fixedPrice);
@@ -41,6 +55,8 @@ class ServicePackageModel {
     int? estimatedDurationMinutes,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? imageUrl,
+    List<String>? includedItems,
   }) {
     return ServicePackageModel(
       packageId: packageId ?? this.packageId,
@@ -53,21 +69,29 @@ class ServicePackageModel {
           estimatedDurationMinutes ?? this.estimatedDurationMinutes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      imageUrl: imageUrl ?? _imageUrl,
+      includedItems: includedItems ?? _includedItems,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
       'packageId': packageId,
+      'id': packageId,
       'workshopId': workshopId,
       'ownerId': ownerId,
       'packageName': packageName,
+      'name': packageName,
+      'title': packageName,
       'description': description,
       'fixedPrice': fixedPrice,
+      'price': fixedPrice,
       'estimatedDuration': estimatedDurationMinutes,
       'estimatedDurationMinutes': estimatedDurationMinutes,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
+      'imageUrl': _imageUrl,
+      'includedItems': _includedItems,
     };
   }
 
@@ -78,15 +102,17 @@ class ServicePackageModel {
     final durationRaw =
         map['estimatedDurationMinutes'] ?? map['estimatedDuration'];
     return ServicePackageModel(
-      packageId: (map['packageId'] as String?) ?? documentId ?? '',
+      packageId: (map['packageId'] as String?) ?? (map['id'] as String?) ?? documentId ?? '',
       workshopId: (map['workshopId'] as String?) ?? '',
       ownerId: (map['ownerId'] as String?) ?? '',
-      packageName: (map['packageName'] as String?) ?? '',
+      packageName: (map['packageName'] as String?) ?? (map['name'] as String?) ?? (map['title'] as String?) ?? '',
       description: (map['description'] as String?) ?? '',
-      fixedPrice: (map['fixedPrice'] as num?)?.toDouble() ?? 0.0,
+      fixedPrice: (map['fixedPrice'] as num?)?.toDouble() ?? (map['price'] as num?)?.toDouble() ?? 0.0,
       estimatedDurationMinutes: (durationRaw as num?)?.toInt() ?? 0,
       createdAt: _parseDate(map['createdAt']),
       updatedAt: _parseDate(map['updatedAt']),
+      imageUrl: map['imageUrl'] as String?,
+      includedItems: (map['includedItems'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
     );
   }
 
@@ -98,3 +124,5 @@ class ServicePackageModel {
     return DateTime.now();
   }
 }
+
+typedef ServicePackage = ServicePackageModel;

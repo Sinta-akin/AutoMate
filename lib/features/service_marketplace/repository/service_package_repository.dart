@@ -63,9 +63,9 @@ class FirebaseServicePackageRepository implements ServicePackageRepository {
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
     WorkshopRepository? workshopRepository,
-  })  : _authOverride = auth,
-        _firestoreOverride = firestore,
-        _workshopRepositoryOverride = workshopRepository;
+  }) : _authOverride = auth,
+       _firestoreOverride = firestore,
+       _workshopRepositoryOverride = workshopRepository;
 
   bool get _isFirebaseReady => Firebase.apps.isNotEmpty;
 
@@ -224,10 +224,8 @@ class FirebaseServicePackageRepository implements ServicePackageRepository {
 
       final list = snapshot.docs
           .map(
-            (doc) => ServicePackageModel.fromMap(
-              doc.data(),
-              documentId: doc.id,
-            ),
+            (doc) =>
+                ServicePackageModel.fromMap(doc.data(), documentId: doc.id),
           )
           .toList();
       list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -251,17 +249,15 @@ class FirebaseServicePackageRepository implements ServicePackageRepository {
         .where('workshopId', isEqualTo: workshopId)
         .snapshots()
         .map((snapshot) {
-      final list = snapshot.docs
-          .map(
-            (doc) => ServicePackageModel.fromMap(
-              doc.data(),
-              documentId: doc.id,
-            ),
-          )
-          .toList();
-      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return list;
-    });
+          final list = snapshot.docs
+              .map(
+                (doc) =>
+                    ServicePackageModel.fromMap(doc.data(), documentId: doc.id),
+              )
+              .toList();
+          list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return list;
+        });
   }
 
   @override
@@ -318,7 +314,8 @@ class FirebaseServicePackageRepository implements ServicePackageRepository {
       );
 
       final workshop = await _workshopRepo.getWorkshopById(existing.workshopId);
-      final ownsPackage = existing.ownerId == uid &&
+      final ownsPackage =
+          existing.ownerId == uid &&
           (workshop == null || workshop.ownerId == uid);
       if (!ownsPackage) {
         throw const ServiceMarketplaceException(
@@ -380,7 +377,8 @@ class FirebaseServicePackageRepository implements ServicePackageRepository {
       );
 
       final workshop = await _workshopRepo.getWorkshopById(existing.workshopId);
-      final ownsPackage = existing.ownerId == uid &&
+      final ownsPackage =
+          existing.ownerId == uid &&
           (workshop == null || workshop.ownerId == uid);
       if (!ownsPackage) {
         throw const ServiceMarketplaceException(
@@ -415,7 +413,8 @@ class FirebaseServicePackageRepository implements ServicePackageRepository {
       );
     }
 
-    if (package.packageId.trim().isEmpty || workshop.workshopId.trim().isEmpty) {
+    if (package.packageId.trim().isEmpty ||
+        workshop.workshopId.trim().isEmpty) {
       throw const ServiceMarketplaceException(
         'Workshop or package information is incomplete.',
       );
@@ -458,17 +457,17 @@ class FirebaseServicePackageRepository implements ServicePackageRepository {
         .where('customerId', isEqualTo: customerId)
         .snapshots()
         .map((snapshot) {
-      final list = snapshot.docs
-          .map(
-            (doc) => ServiceAppointmentModel.fromMap(
-              doc.data(),
-              documentId: doc.id,
-            ),
-          )
-          .toList();
-      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return list;
-    });
+          final list = snapshot.docs
+              .map(
+                (doc) => ServiceAppointmentModel.fromMap(
+                  doc.data(),
+                  documentId: doc.id,
+                ),
+              )
+              .toList();
+          list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return list;
+        });
   }
 
   @override
@@ -485,16 +484,16 @@ class FirebaseServicePackageRepository implements ServicePackageRepository {
         .where('workshopId', isEqualTo: workshopId)
         .snapshots()
         .map((snapshot) {
-      final list = snapshot.docs
-          .map(
-            (doc) => ServiceAppointmentModel.fromMap(
-              doc.data(),
-              documentId: doc.id,
-            ),
-          )
-          .toList();
-      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return list;
-    });
+          final list = snapshot.docs
+              .map(
+                (doc) => ServiceAppointmentModel.fromMap(
+                  doc.data(),
+                  documentId: doc.id,
+                ),
+              )
+              .toList();
+          list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return list;
+        });
   }
 }

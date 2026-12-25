@@ -23,9 +23,9 @@ class WorkshopBrowseViewModel extends ChangeNotifier {
   WorkshopBrowseViewModel({
     WorkshopRepository? workshopRepository,
     ServicePackageRepository? packageRepository,
-  })  : _workshopRepository = workshopRepository ?? FirebaseWorkshopRepository(),
-        _packageRepository =
-            packageRepository ?? FirebaseServicePackageRepository();
+  }) : _workshopRepository = workshopRepository ?? FirebaseWorkshopRepository(),
+       _packageRepository =
+           packageRepository ?? FirebaseServicePackageRepository();
 
   String get keyword => _keyword;
   bool get isLoading => _isLoading;
@@ -34,19 +34,24 @@ class WorkshopBrowseViewModel extends ChangeNotifier {
   List<WorkshopModel> get workshops {
     final query = _keyword.trim().toLowerCase();
     if (query.isEmpty) return _allWorkshops;
-    return _allWorkshops.where((w) {
-      final matchesWorkshop = w.workshopName.toLowerCase().contains(query) ||
-          w.address.toLowerCase().contains(query);
-      if (matchesWorkshop) return true;
-      final pkgs = _packagesByWorkshop[w.workshopId] ?? const [];
-      return pkgs.any(
-        (p) => p.packageName.toLowerCase().contains(query),
-      );
-    }).toList(growable: false);
+    return _allWorkshops
+        .where((w) {
+          final matchesWorkshop =
+              w.workshopName.toLowerCase().contains(query) ||
+              w.address.toLowerCase().contains(query);
+          if (matchesWorkshop) return true;
+          final pkgs = _packagesByWorkshop[w.workshopId] ?? const [];
+          return pkgs.any((p) => p.packageName.toLowerCase().contains(query));
+        })
+        .toList(growable: false);
   }
 
   List<ServicePackageModel> packagesForWorkshop(String workshopId) {
     return _packagesByWorkshop[workshopId] ?? const [];
+  }
+
+  Future<List<ServicePackageModel>> getServicePackagesByWorkshop(String workshopId) async {
+    return _packageRepository.getPackagesByWorkshop(workshopId);
   }
 
   void startListening() {
@@ -95,7 +100,9 @@ class WorkshopBrowseViewModel extends ChangeNotifier {
   Future<void> _loadPackagesForWorkshops(List<WorkshopModel> workshops) async {
     for (final w in workshops) {
       try {
-        final pkgs = await _packageRepository.getPackagesByWorkshop(w.workshopId);
+        final pkgs = await _packageRepository.getPackagesByWorkshop(
+          w.workshopId,
+        );
         _packagesByWorkshop[w.workshopId] = pkgs;
       } catch (_) {
         // Keep browsing resilient if one workshop's packages fail to prefetch.

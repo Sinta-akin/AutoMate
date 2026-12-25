@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'package:automate/features/service_marketplace/constants/service_marketplace_constants.dart';
 import 'package:automate/features/service_marketplace/model/workshop_model.dart';
+import 'package:automate/features/service_marketplace/model/service_request_model.dart';
 
 /// Domain exception thrown by Service Marketplace repositories when
 /// authentication, role authorization, ownership, or validation fails.
@@ -55,6 +56,11 @@ abstract class WorkshopRepository {
     required String openingTime,
     required String closingTime,
   });
+
+  Stream<List<ServiceRequestModel>> getRequestsStream(String workshopId);
+  Stream<List<ServiceRequestModel>> getCustomerRequests(String customerId);
+  Future<void> updateStatus(String requestId, ServiceRequestStatus status, {String? rejectionReason});
+  Future<void> updateProgress(String requestId, ServiceRequestStatus status);
 }
 
 /// Firebase Firestore + Auth implementation of [WorkshopRepository].
@@ -62,11 +68,9 @@ class FirebaseWorkshopRepository implements WorkshopRepository {
   final FirebaseAuth? _authOverride;
   final FirebaseFirestore? _firestoreOverride;
 
-  FirebaseWorkshopRepository({
-    FirebaseAuth? auth,
-    FirebaseFirestore? firestore,
-  })  : _authOverride = auth,
-        _firestoreOverride = firestore;
+  FirebaseWorkshopRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
+    : _authOverride = auth,
+      _firestoreOverride = firestore;
 
   bool get _isFirebaseReady => Firebase.apps.isNotEmpty;
 
@@ -153,8 +157,10 @@ class FirebaseWorkshopRepository implements WorkshopRepository {
     if (phoneError != null) {
       throw ServiceMarketplaceException(phoneError);
     }
-    final cleanedDays =
-        workingDays.map((d) => d.trim()).where((d) => d.isNotEmpty).toList();
+    final cleanedDays = workingDays
+        .map((d) => d.trim())
+        .where((d) => d.isNotEmpty)
+        .toList();
     if (cleanedDays.isEmpty) {
       throw const ServiceMarketplaceException(
         'Please select at least one working day.',
@@ -167,9 +173,12 @@ class FirebaseWorkshopRepository implements WorkshopRepository {
         'Please select valid opening and closing times.',
       );
     }
-    final openMins = ServiceMarketplaceConstants.toMinutesSinceMidnight(openTod);
-    final closeMins =
-        ServiceMarketplaceConstants.toMinutesSinceMidnight(closeTod);
+    final openMins = ServiceMarketplaceConstants.toMinutesSinceMidnight(
+      openTod,
+    );
+    final closeMins = ServiceMarketplaceConstants.toMinutesSinceMidnight(
+      closeTod,
+    );
     if (closeMins <= openMins) {
       throw const ServiceMarketplaceException(
         'Closing time must be later than opening time.',
@@ -306,12 +315,14 @@ class FirebaseWorkshopRepository implements WorkshopRepository {
         .collection(ServiceMarketplaceConstants.workshopsCollection)
         .snapshots()
         .map((snapshot) {
-      final list = snapshot.docs
-          .map((doc) => WorkshopModel.fromMap(doc.data(), documentId: doc.id))
-          .toList();
-      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return list;
-    });
+          final list = snapshot.docs
+              .map(
+                (doc) => WorkshopModel.fromMap(doc.data(), documentId: doc.id),
+              )
+              .toList();
+          list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return list;
+        });
   }
 
   @override
@@ -384,7 +395,7 @@ class FirebaseWorkshopRepository implements WorkshopRepository {
         'workingDays': updated.workingDays,
         'openingTime': updated.openingTime,
         'closingTime': updated.closingTime,
-        'updatedAt': Timestamp.fromDate(updated.updatedAt),
+        'updatedAt': Timestamp.now(),
       });
 
       return updated;
@@ -395,5 +406,37 @@ class FirebaseWorkshopRepository implements WorkshopRepository {
         e.message ?? 'Failed to update workshop profile. Please try again.',
       );
     }
+  }
+
+  @override
+  Stream<List<ServiceRequestModel>> getRequestsStream(String workshopId) {
+    return _firestore
+        .collection('service_requests')
+        .where('workshopId', isEqualTo: workshopId)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => ServiceRequestModel.fromMap({...doc.data(), 'id': doc.id})).toList());
+  }
+
+  @override
+  Stream<List<ServiceRequestModel>> getCustomerRequests(String customerId) {
+    return _firestore
+        .collection('service_requests')
+        .where('customerId', isEqualTo: customerId)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => ServiceRequestModel.fromMap({...doc.data(), 'id': doc.id})).toList());
+  }
+
+  @override
+  Future<void> updateStatus(String requestId, ServiceRequestStatus status, {String? rejectionReason}) async {
+    await _firestore.collection('service_requests').doc(requestId).update({
+      'status': status.name,
+      if (rejectionReason != null) 'rejectionReason': rejectionReason,
+      'updatedAt': Timestamp.now(),
+    });
+  }
+
+  @override
+  Future<void> updateProgress(String requestId, ServiceRequestStatus status) async {
+    await updateStatus(requestId, status);
   }
 }

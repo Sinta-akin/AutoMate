@@ -39,6 +39,10 @@ class RentalBookingModel {
   final DateTime createdAt;
   final DateTime? cancelledAt;
 
+  final String? rejectionReason;
+  final DateTime? approvedAt;
+  final DateTime? rejectedAt;
+
   const RentalBookingModel({
     required this.bookingId,
     required this.renterId,
@@ -55,16 +59,20 @@ class RentalBookingModel {
     this.status = BookingStatus.pending,
     required this.createdAt,
     this.cancelledAt,
+    this.rejectionReason,
+    this.approvedAt,
+    this.rejectedAt,
   });
 
   /// Whether this booking is actively blocking vehicle dates.
-  bool get blocksAvailability =>
-      status == BookingStatus.pending || status == BookingStatus.approved;
+  bool get blocksAvailability => status == BookingStatus.approved;
 
   /// Returns true when the booking is `Pending` or `Approved` and
   /// today's date is strictly before [startDate].
   bool canCancel({DateTime? now}) {
-    if (!blocksAvailability) return false;
+    if (status != BookingStatus.pending && status != BookingStatus.approved) {
+      return false;
+    }
     final today = RentalBookingConstants.normalizeDate(now ?? DateTime.now());
     final normalizedStart = RentalBookingConstants.normalizeDate(startDate);
     return today.isBefore(normalizedStart);
@@ -74,6 +82,9 @@ class RentalBookingModel {
   RentalBookingModel copyWith({
     BookingStatus? status,
     DateTime? cancelledAt,
+    String? rejectionReason,
+    DateTime? approvedAt,
+    DateTime? rejectedAt,
   }) {
     return RentalBookingModel(
       bookingId: bookingId,
@@ -91,6 +102,9 @@ class RentalBookingModel {
       status: status ?? this.status,
       createdAt: createdAt,
       cancelledAt: cancelledAt ?? this.cancelledAt,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
+      approvedAt: approvedAt ?? this.approvedAt,
+      rejectedAt: rejectedAt ?? this.rejectedAt,
     );
   }
 
@@ -112,6 +126,9 @@ class RentalBookingModel {
       'status': status.value,
       'createdAt': Timestamp.fromDate(createdAt),
       if (cancelledAt != null) 'cancelledAt': Timestamp.fromDate(cancelledAt!),
+      if (rejectionReason != null) 'rejectionReason': rejectionReason,
+      if (approvedAt != null) 'approvedAt': Timestamp.fromDate(approvedAt!),
+      if (rejectedAt != null) 'rejectedAt': Timestamp.fromDate(rejectedAt!),
     };
   }
 
@@ -135,8 +152,16 @@ class RentalBookingModel {
       totalPrice: (map['totalPrice'] as num?)?.toDouble() ?? 0.0,
       status: BookingStatus.fromString(map['status'] as String?),
       createdAt: _parseDate(map['createdAt']),
-      cancelledAt:
-          map['cancelledAt'] != null ? _parseDate(map['cancelledAt']) : null,
+      cancelledAt: map['cancelledAt'] != null
+          ? _parseDate(map['cancelledAt'])
+          : null,
+      rejectionReason: map['rejectionReason'] as String?,
+      approvedAt: map['approvedAt'] != null
+          ? _parseDate(map['approvedAt'])
+          : null,
+      rejectedAt: map['rejectedAt'] != null
+          ? _parseDate(map['rejectedAt'])
+          : null,
     );
   }
 

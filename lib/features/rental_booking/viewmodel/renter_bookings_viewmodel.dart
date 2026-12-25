@@ -18,9 +18,8 @@ class RenterBookingsViewModel extends ChangeNotifier {
   String? _errorMessage;
   String? _successMessage;
 
-  RenterBookingsViewModel({
-    RentalBookingRepository? repository,
-  }) : _repository = repository ?? FirebaseRentalBookingRepository();
+  RenterBookingsViewModel({RentalBookingRepository? repository})
+    : _repository = repository ?? FirebaseRentalBookingRepository();
 
   List<RentalBookingModel> get bookings => _bookings;
   bool get isLoading => _isLoading;
@@ -48,21 +47,23 @@ class RenterBookingsViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    _subscription = _repository.watchRenterBookings(renterId).listen(
-      (items) {
-        _bookings = items;
-        _isLoading = false;
-        _errorMessage = null;
-        notifyListeners();
-      },
-      onError: (Object error) {
-        _isLoading = false;
-        _errorMessage = error is BookingException
-            ? error.message
-            : 'Failed to load your bookings. Please try again.';
-        notifyListeners();
-      },
-    );
+    _subscription = _repository
+        .watchRenterBookings(renterId)
+        .listen(
+          (items) {
+            _bookings = items;
+            _isLoading = false;
+            _errorMessage = null;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            _isLoading = false;
+            _errorMessage = error is BookingException
+                ? error.message
+                : 'Failed to load your bookings. Please try again.';
+            notifyListeners();
+          },
+        );
   }
 
   /// Cancels a `Pending` or `Approved` booking before its start date,

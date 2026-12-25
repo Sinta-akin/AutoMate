@@ -12,10 +12,7 @@ abstract class UploadConfig {
   static const List<String> profilePhotoExtensions = ['jpg', 'jpeg', 'png'];
 
   /// Accepted profile photo MIME types.
-  static const List<String> profilePhotoMimeTypes = [
-    'image/jpeg',
-    'image/png',
-  ];
+  static const List<String> profilePhotoMimeTypes = ['image/jpeg', 'image/png'];
 
   // MARK: - Driving Licence / Document
 
@@ -26,12 +23,7 @@ abstract class UploadConfig {
   static const String documentMaxLabel = '5 MB';
 
   /// Accepted document extensions.
-  static const List<String> documentExtensions = [
-    'jpg',
-    'jpeg',
-    'png',
-    'pdf',
-  ];
+  static const List<String> documentExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
 
   /// Accepted document MIME types.
   static const List<String> documentMimeTypes = [

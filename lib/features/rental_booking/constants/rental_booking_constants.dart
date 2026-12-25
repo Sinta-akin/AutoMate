@@ -33,7 +33,9 @@ abstract class RentalBookingConstants {
       buffer.write(intPart[i]);
     }
     final formattedInt = buffer.toString();
-    final formatted = parts.length > 1 ? '$formattedInt.${parts[1]}' : formattedInt;
+    final formatted = parts.length > 1
+        ? '$formattedInt.${parts[1]}'
+        : formattedInt;
     return '$currencyCode $formatted';
   }
 

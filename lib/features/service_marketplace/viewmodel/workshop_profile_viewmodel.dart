@@ -39,10 +39,10 @@ class WorkshopProfileViewModel extends ChangeNotifier {
     WorkshopRepository? workshopRepository,
     ServicePackageRepository? packageRepository,
     WorkshopModel? initialWorkshop,
-  })  : _workshopRepository = workshopRepository ?? FirebaseWorkshopRepository(),
-        _packageRepository =
-            packageRepository ?? FirebaseServicePackageRepository(),
-        _workshop = initialWorkshop;
+  }) : _workshopRepository = workshopRepository ?? FirebaseWorkshopRepository(),
+       _packageRepository =
+           packageRepository ?? FirebaseServicePackageRepository(),
+       _workshop = initialWorkshop;
 
   // MARK: - Getters
 
@@ -93,8 +93,9 @@ class WorkshopProfileViewModel extends ChangeNotifier {
       if (workshopId != null && workshopId.trim().isNotEmpty) {
         target = await _workshopRepository.getWorkshopById(workshopId);
       } else if (target != null && target.workshopId.isNotEmpty) {
-        final refreshed =
-            await _workshopRepository.getWorkshopById(target.workshopId);
+        final refreshed = await _workshopRepository.getWorkshopById(
+          target.workshopId,
+        );
         if (refreshed != null) target = refreshed;
       } else if (!_isUnauthenticated) {
         target = await _workshopRepository.getWorkshopByOwner(ownerId: uid);
@@ -123,34 +124,33 @@ class WorkshopProfileViewModel extends ChangeNotifier {
 
   void _subscribeToPackages(String workshopId) {
     _packagesSubscription?.cancel();
-    _packagesSubscription =
-        _packageRepository.watchPackagesByWorkshop(workshopId).listen(
-      (items) {
-        // Guard strictly so only packages belonging to this workshop appear.
-        _packages = items
-            .where((pkg) => pkg.workshopId == workshopId)
-            .toList(growable: false);
-        notifyListeners();
-      },
-      onError: (Object error) {
-        _errorMessage = error is ServiceMarketplaceException
-            ? error.message
-            : 'Failed to load service packages.';
-        notifyListeners();
-      },
-    );
+    _packagesSubscription = _packageRepository
+        .watchPackagesByWorkshop(workshopId)
+        .listen(
+          (items) {
+            // Guard strictly so only packages belonging to this workshop appear.
+            _packages = items
+                .where((pkg) => pkg.workshopId == workshopId)
+                .toList(growable: false);
+            notifyListeners();
+          },
+          onError: (Object error) {
+            _errorMessage = error is ServiceMarketplaceException
+                ? error.message
+                : 'Failed to load service packages.';
+            notifyListeners();
+          },
+        );
   }
 
   void _subscribeToWorkshopAppointments(String workshopId) {
     _appointmentsSubscription?.cancel();
-    _appointmentsSubscription =
-        _packageRepository.watchWorkshopAppointments(workshopId).listen(
-      (items) {
-        _appointments = items;
-        notifyListeners();
-      },
-      onError: (_) {},
-    );
+    _appointmentsSubscription = _packageRepository
+        .watchWorkshopAppointments(workshopId)
+        .listen((items) {
+          _appointments = items;
+          notifyListeners();
+        }, onError: (_) {});
   }
 
   /// Refreshes packages manually (useful after navigation return).

@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:automate/core/router/app_router.dart';
-import 'package:automate/core/theme/app_theme.dart';
-import 'package:automate/features/profile/presentation/screens/document_upload_screen.dart';
+import 'package:automate/core/themes/app_theme.dart';
+import 'package:automate/features/profile/view/document_upload_screen.dart';
 import 'package:automate/features/rental_booking/constants/rental_booking_constants.dart';
 import 'package:automate/features/rental_booking/model/rental_booking_model.dart';
 import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart';
 import 'package:automate/features/rental_booking/repository/rental_booking_repository.dart';
-import 'package:automate/features/rental_booking/view/screens/owner_rental_requests_screen.dart';
-import 'package:automate/features/rental_booking/view/screens/rental_booking_screen.dart';
-import 'package:automate/features/rental_booking/view/screens/renter_bookings_screen.dart';
+import 'package:automate/features/rental_booking/view/owner_rental_requests_screen.dart';
+import 'package:automate/features/rental_booking/view/rental_booking_screen.dart';
+import 'package:automate/features/rental_booking/view/renter_bookings_screen.dart';
 import 'package:automate/features/rental_booking/viewmodel/rental_booking_viewmodel.dart';
 
 class FakeRentalBookingRepository implements RentalBookingRepository {
@@ -111,6 +111,59 @@ class FakeRentalBookingRepository implements RentalBookingRepository {
     _emitAll();
   }
 
+  @override
+  Future<void> approveBooking({
+    required String bookingId,
+    String? ownerId,
+  }) async {
+    final index = createdBookings.indexWhere((b) => b.bookingId == bookingId);
+    if (index == -1) throw const BookingException('Booking request not found.');
+    final current = createdBookings[index];
+    if (current.status != BookingStatus.pending) {
+      throw const BookingException('Only pending bookings can be approved.');
+    }
+
+    final targetStart = RentalBookingConstants.normalizeDate(current.startDate);
+    final targetEnd = RentalBookingConstants.normalizeDate(current.endDate);
+
+    for (final existing in createdBookings) {
+      if (existing.bookingId == bookingId) continue;
+      if (existing.vehicleId != current.vehicleId) continue;
+      if (existing.status != BookingStatus.approved) continue;
+
+      final eStart = RentalBookingConstants.normalizeDate(existing.startDate);
+      final eEnd = RentalBookingConstants.normalizeDate(existing.endDate);
+      if (targetStart.isBefore(eEnd) && targetEnd.isAfter(eStart)) {
+        throw const BookingException(
+          'Cannot approve: Selected dates overlap with an already approved booking.',
+        );
+      }
+    }
+
+    createdBookings[index] = current.copyWith(
+      status: BookingStatus.approved,
+      approvedAt: DateTime.now(),
+    );
+    _emitAll();
+  }
+
+  @override
+  Future<void> rejectBooking({
+    required String bookingId,
+    String? ownerId,
+    String? reason,
+  }) async {
+    final index = createdBookings.indexWhere((b) => b.bookingId == bookingId);
+    if (index == -1) throw const BookingException('Booking request not found.');
+    final current = createdBookings[index];
+    createdBookings[index] = current.copyWith(
+      status: BookingStatus.rejected,
+      rejectionReason: reason,
+      rejectedAt: DateTime.now(),
+    );
+    _emitAll();
+  }
+
   void _emitAll() {
     _ownerStreamController.add(List.unmodifiable(createdBookings));
     _renterStreamController.add(List.unmodifiable(createdBookings));
@@ -120,7 +173,9 @@ class FakeRentalBookingRepository implements RentalBookingRepository {
   }
 
   @override
-  Stream<List<RentalBookingModel>> watchActiveVehicleBookings(String vehicleId) {
+  Stream<List<RentalBookingModel>> watchActiveVehicleBookings(
+    String vehicleId,
+  ) {
     return Stream.multi((controller) {
       controller.add(
         createdBookings
@@ -128,9 +183,7 @@ class FakeRentalBookingRepository implements RentalBookingRepository {
             .toList(),
       );
       final sub = _activeVehicleController.stream.listen((items) {
-        controller.add(
-          items.where((b) => b.vehicleId == vehicleId).toList(),
-        );
+        controller.add(items.where((b) => b.vehicleId == vehicleId).toList());
       });
       controller.onCancel = sub.cancel;
     });
@@ -267,22 +320,25 @@ void main() {
       expect(vm.dateError, 'End date must be later than the start date.');
     });
 
-    test('redirects/blocks submission when driving licence is missing', () async {
-      final repo = FakeRentalBookingRepository(hasLicence: false);
-      final today = RentalBookingConstants.normalizeDate(DateTime.now());
-      final vm = RentalBookingViewModel(
-        vehicle: sampleVehicle,
-        repository: repo,
-        initialStartDate: today.add(const Duration(days: 1)),
-        initialEndDate: today.add(const Duration(days: 3)),
-      );
+    test(
+      'redirects/blocks submission when driving licence is missing',
+      () async {
+        final repo = FakeRentalBookingRepository(hasLicence: false);
+        final today = RentalBookingConstants.normalizeDate(DateTime.now());
+        final vm = RentalBookingViewModel(
+          vehicle: sampleVehicle,
+          repository: repo,
+          initialStartDate: today.add(const Duration(days: 1)),
+          initialEndDate: today.add(const Duration(days: 3)),
+        );
 
-      final outcome = await vm.submitBooking();
+        final outcome = await vm.submitBooking();
 
-      expect(outcome, BookingSubmissionOutcome.requiresDrivingLicence);
-      expect(repo.createdBookings, isEmpty);
-      expect(vm.hasDrivingLicence, isFalse);
-    });
+        expect(outcome, BookingSubmissionOutcome.requiresDrivingLicence);
+        expect(repo.createdBookings, isEmpty);
+        expect(vm.hasDrivingLicence, isFalse);
+      },
+    );
 
     test('creates Pending booking when driving licence is present', () async {
       final repo = FakeRentalBookingRepository(hasLicence: true);
@@ -308,69 +364,73 @@ void main() {
   });
 
   group('RentalBookingScreen & OwnerRentalRequestsScreen Widgets', () {
-    testWidgets('displays vehicle, price breakdown, and redirects on missing licence',
-        (WidgetTester tester) async {
-      final repo = FakeRentalBookingRepository(hasLicence: false);
-      final today = RentalBookingConstants.normalizeDate(DateTime.now());
+    testWidgets(
+      'displays vehicle, price breakdown, and redirects on missing licence',
+      (WidgetTester tester) async {
+        final repo = FakeRentalBookingRepository(hasLicence: false);
+        final today = RentalBookingConstants.normalizeDate(DateTime.now());
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          onGenerateRoute: AppRouter.onGenerateRoute,
-          home: RentalBookingScreen(
-            vehicle: sampleVehicle,
-            repository: repo,
-            initialStartDate: today.add(const Duration(days: 1)),
-            initialEndDate: today.add(const Duration(days: 4)),
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            onGenerateRoute: AppRouter.onGenerateRoute,
+            home: RentalBookingScreen(
+              vehicle: sampleVehicle,
+              repository: repo,
+              initialStartDate: today.add(const Duration(days: 1)),
+              initialEndDate: today.add(const Duration(days: 4)),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Hyundai Creta SX'), findsOneWidget);
-      expect(find.text('3 days'), findsOneWidget);
-      expect(find.text('NPR 6,000'), findsOneWidget);
-      expect(
-        find.text('Driving licence required before submitting a booking.'),
-        findsOneWidget,
-      );
+        expect(find.text('Hyundai Creta SX'), findsOneWidget);
+        expect(find.text('3 days'), findsOneWidget);
+        expect(find.text('NPR 6,000'), findsOneWidget);
+        expect(
+          find.text('Driving licence required before submitting a booking.'),
+          findsOneWidget,
+        );
 
-      await tester.ensureVisible(find.text('Submit Booking Request'));
-      await tester.tap(find.text('Submit Booking Request'));
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Submit Booking Request'));
+        await tester.tap(find.text('Submit Booking Request'));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(DocumentUploadScreen), findsOneWidget);
-    });
+        expect(find.byType(DocumentUploadScreen), findsOneWidget);
+      },
+    );
 
-    testWidgets('owner requests screen displays Pending booking from repository',
-        (WidgetTester tester) async {
-      final repo = FakeRentalBookingRepository(hasLicence: true);
-      final today = RentalBookingConstants.normalizeDate(DateTime.now());
-      await repo.createBooking(
-        vehicle: sampleVehicle,
-        startDate: today.add(const Duration(days: 2)),
-        endDate: today.add(const Duration(days: 5)),
-      );
+    testWidgets(
+      'owner requests screen displays Pending booking from repository',
+      (WidgetTester tester) async {
+        final repo = FakeRentalBookingRepository(hasLicence: true);
+        final today = RentalBookingConstants.normalizeDate(DateTime.now());
+        await repo.createBooking(
+          vehicle: sampleVehicle,
+          startDate: today.add(const Duration(days: 2)),
+          endDate: today.add(const Duration(days: 5)),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: OwnerRentalRequestsScreen(
-            repository: repo,
-            ownerIdOverride: 'owner_999',
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: OwnerRentalRequestsScreen(
+              repository: repo,
+              ownerIdOverride: 'owner_999',
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Rental Requests'), findsOneWidget);
-      expect(find.text('Hyundai Creta SX'), findsOneWidget);
-      expect(find.text('Pending'), findsOneWidget);
-      expect(find.text('Total: NPR 6,000'), findsOneWidget);
-      expect(find.textContaining('Sujan Thapa'), findsOneWidget);
+        expect(find.text('Rental Requests'), findsOneWidget);
+        expect(find.text('Hyundai Creta SX'), findsOneWidget);
+        expect(find.text('Pending'), findsOneWidget);
+        expect(find.text('Total: NPR 6,000'), findsOneWidget);
+        expect(find.textContaining('Sujan Thapa'), findsOneWidget);
 
-      repo.dispose();
-    });
+        repo.dispose();
+      },
+    );
   });
 
   group('Cancel Booking + Restore Availability (US-M2-12)', () {
@@ -395,90 +455,93 @@ void main() {
 
       expect(futureBooking.canCancel(now: now), isTrue);
       expect(
-        futureBooking.copyWith(status: BookingStatus.approved).canCancel(now: now),
+        futureBooking
+            .copyWith(status: BookingStatus.approved)
+            .canCancel(now: now),
         isTrue,
       );
       expect(
-        futureBooking.copyWith(status: BookingStatus.cancelled).canCancel(now: now),
+        futureBooking
+            .copyWith(status: BookingStatus.cancelled)
+            .canCancel(now: now),
         isFalse,
       );
-      expect(
-        futureBooking.canCancel(now: DateTime(2026, 12, 6)),
-        isFalse,
-      );
+      expect(futureBooking.canCancel(now: DateTime(2026, 12, 6)), isFalse);
     });
 
     testWidgets(
-        'shows confirmation dialog, sets status to Cancelled, reopens dates, and updates owner view',
-        (WidgetTester tester) async {
-      final repo = FakeRentalBookingRepository(hasLicence: true);
-      final today = RentalBookingConstants.normalizeDate(DateTime.now());
-      final start = today.add(const Duration(days: 2));
-      final end = today.add(const Duration(days: 5));
+      'shows confirmation dialog, sets status to Cancelled, reopens dates, and updates owner view',
+      (WidgetTester tester) async {
+        final repo = FakeRentalBookingRepository(hasLicence: true);
+        final today = RentalBookingConstants.normalizeDate(DateTime.now());
+        final start = today.add(const Duration(days: 2));
+        final end = today.add(const Duration(days: 5));
 
-      await repo.createBooking(
-        vehicle: sampleVehicle,
-        startDate: start,
-        endDate: end,
-      );
+        final createdBk = await repo.createBooking(
+          vehicle: sampleVehicle,
+          startDate: start,
+          endDate: end,
+        );
+        await repo.approveBooking(bookingId: createdBk.bookingId);
 
-      // Verify dates are initially blocked in RentalBookingViewModel.
-      final bookingVm = RentalBookingViewModel(
-        vehicle: sampleVehicle,
-        repository: repo,
-      );
-      bookingVm.startWatchingAvailability();
-      await tester.pump();
-      expect(bookingVm.isDateAvailable(start), isFalse);
+        // Verify dates are initially blocked for Approved booking in RentalBookingViewModel.
+        final bookingVm = RentalBookingViewModel(
+          vehicle: sampleVehicle,
+          repository: repo,
+        );
+        bookingVm.startWatchingAvailability();
+        await tester.pump();
+        expect(bookingVm.isDateAvailable(start), isFalse);
 
-      // Pump RenterBookingsScreen.
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: RenterBookingsScreen(
-            repository: repo,
-            renterIdOverride: 'renter_123',
+        // Pump RenterBookingsScreen.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: RenterBookingsScreen(
+              repository: repo,
+              renterIdOverride: 'renter_123',
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Cancel Booking'), findsOneWidget);
+        expect(find.text('Cancel Booking'), findsOneWidget);
 
-      // Tap Cancel -> confirmation dialog must show first.
-      await tester.tap(find.text('Cancel Booking'));
-      await tester.pumpAndSettle();
-      expect(find.text('Cancel Booking?'), findsOneWidget);
-      expect(find.text('Keep Booking'), findsOneWidget);
-      expect(find.text('Yes, Cancel'), findsOneWidget);
+        // Tap Cancel -> confirmation dialog must show first.
+        await tester.tap(find.text('Cancel Booking'));
+        await tester.pumpAndSettle();
+        expect(find.text('Cancel Booking?'), findsOneWidget);
+        expect(find.text('Keep Booking'), findsOneWidget);
+        expect(find.text('Yes, Cancel'), findsOneWidget);
 
-      // Confirm cancellation.
-      await tester.tap(find.text('Yes, Cancel'));
-      await tester.pumpAndSettle();
+        // Confirm cancellation.
+        await tester.tap(find.text('Yes, Cancel'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Cancelled'), findsOneWidget);
-      expect(find.text('Cancel Booking'), findsNothing);
+        expect(find.text('Cancelled'), findsOneWidget);
+        expect(find.text('Cancel Booking'), findsNothing);
 
-      // Dates reopen at once.
-      expect(bookingVm.isDateAvailable(start), isTrue);
+        // Dates reopen at once.
+        expect(bookingVm.isDateAvailable(start), isTrue);
 
-      // Owner sees the cancellation.
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: OwnerRentalRequestsScreen(
-            repository: repo,
-            ownerIdOverride: 'owner_999',
+        // Owner sees the cancellation.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: OwnerRentalRequestsScreen(
+              repository: repo,
+              ownerIdOverride: 'owner_999',
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Cancelled'), findsOneWidget);
-      expect(find.textContaining('Cancelled by renter'), findsOneWidget);
+        expect(find.text('Cancelled'), findsOneWidget);
+        expect(find.textContaining('Cancelled by renter'), findsOneWidget);
 
-      bookingVm.dispose();
-      repo.dispose();
-    });
+        bookingVm.dispose();
+        repo.dispose();
+      },
+    );
   });
 }

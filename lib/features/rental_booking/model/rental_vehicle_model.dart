@@ -60,14 +60,17 @@ class RentalVehicleModel {
     }
 
     final singleImg = map['imageUrl'] as String?;
-    if (parsedImages.isEmpty && singleImg != null && singleImg.trim().isNotEmpty) {
+    if (parsedImages.isEmpty &&
+        singleImg != null &&
+        singleImg.trim().isNotEmpty) {
       parsedImages = [singleImg];
     }
 
     return RentalVehicleModel(
       id: (map['id'] as String?) ?? documentId ?? '',
       ownerId: (map['ownerId'] as String?) ?? '',
-      name: (map['name'] as String?) ??
+      name:
+          (map['name'] as String?) ??
           (map['title'] as String?) ??
           '${map['brand'] ?? ''} ${map['model'] ?? ''}'.trim(),
       brand: (map['brand'] as String?) ?? 'Vehicle',
@@ -76,14 +79,17 @@ class RentalVehicleModel {
       transmission: (map['transmission'] as String?) ?? 'Automatic',
       fuelType: (map['fuelType'] as String?) ?? 'Petrol',
       seats: (map['seats'] as num?)?.toInt() ?? 5,
-      dailyPrice: (map['dailyPrice'] as num?)?.toDouble() ??
+      dailyPrice:
+          (map['dailyPrice'] as num?)?.toDouble() ??
           (map['pricePerDay'] as num?)?.toDouble() ??
           0.0,
-      location: (map['location'] as String?) ??
+      location:
+          (map['location'] as String?) ??
           (map['pickupLocation'] as String?) ??
           '',
       plateNumber: map['plateNumber'] as String?,
-      imageUrl: singleImg ?? (parsedImages.isNotEmpty ? parsedImages.first : null),
+      imageUrl:
+          singleImg ?? (parsedImages.isNotEmpty ? parsedImages.first : null),
       imageUrls: parsedImages,
       description: (map['description'] as String?) ?? '',
       category: (map['category'] as String?) ?? 'SUV',
