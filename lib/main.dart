@@ -1,4 +1,6 @@
 
+import 'package:automate/features/splash/view/splash_view.dart';
+import 'package:automate/features/splash/viewmodel/splash_viewmodel.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -64,12 +66,13 @@ class AutoMateApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BookingsViewModel()),
         ChangeNotifierProvider(create: (_) => ChatViewModel()),
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_) => SplashViewModel())
       ],
       child: MaterialApp(
         title: 'AutoMate',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
-        initialRoute: AppConstants.landing,
+        initialRoute: AppConstants.splash,
         onGenerateRoute: AppRouter.onGenerateRoute,
       ),
     );

@@ -33,6 +33,8 @@ import 'package:automate/features/rental_booking/view/owner_rental_requests_scre
 import 'package:automate/features/profile/view/document_upload_screen.dart';
 import 'package:automate/core/constants/app_constants.dart';
 
+import '../../features/splash/view/splash_view.dart';
+
 /// Application router using named routes.
 class AppRouter {
   /// Centralized role-based dashboard route resolver.
@@ -54,6 +56,12 @@ class AppRouter {
           builder: (_) => const LandingScreen(),
           settings: settings,
         );
+      //   for splash screen
+      case AppConstants.splash:
+        return MaterialPageRoute(
+            builder: (_) => const SplashScreen(),
+            settings: settings);
+
 
       case AppConstants.customerDashboard:
         return MaterialPageRoute(
@@ -260,6 +268,8 @@ class AppRouter {
           builder: (_) => const LandingScreen(),
           settings: settings,
         );
+
+
     }
   }
 }

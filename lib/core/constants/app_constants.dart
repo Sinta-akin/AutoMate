@@ -42,7 +42,7 @@ abstract class AppConstants {
   static const String createServicePackage = '/create-service-package';
   static const String editServicePackage = '/edit-service-package';
   static const String serviceAppointments = '/service-appointments';
-
+  static const String splash = '/splash';
   // Asset paths
 
   static const String logo = 'assets/images/logo.png';
@@ -64,4 +64,6 @@ abstract class AppConstants {
 
   static const String simulatedEmail = 'arjun.kumar@example.com';
   static const String simulatedPassword = 'password123';
+
+
 }
