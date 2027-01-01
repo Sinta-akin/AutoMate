@@ -5,6 +5,7 @@ import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart
 import 'package:automate/features/rental_booking/view/rental_booking_screen.dart';
 import 'package:automate/features/vehicle_rental/model/vehicle.dart';
 import 'package:automate/features/vehicle_rental/repository/recently_viewed_repository.dart';
+import 'package:automate/features/vehicle_rental/repository/vehicle_interaction_repository.dart';
 import 'package:automate/features/vehicle_rental/view/availability_calendar.dart';
 
 /// Feature 3: vehicle details page.
@@ -32,6 +33,7 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
   void initState() {
     super.initState();
     RecentlyViewedRepository.instance.recordView(widget.vehicle);
+    VehicleInteractionRepository.instance.recordView(widget.vehicle.id);
   }
 
   @override
