@@ -279,11 +279,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: AppTheme.scaffoldBackground,
-        appBar: AppHeader(
-          title: 'My Profile',
-          showBack: true,
-          onBack: () => Navigator.of(context).pop(),
-        ),
         body: SafeArea(
           child: Center(
             child: CircularProgressIndicator(
@@ -297,11 +292,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_errorMessage != null) {
       return Scaffold(
         backgroundColor: AppTheme.scaffoldBackground,
-        appBar: AppHeader(
-          title: 'My Profile',
-          showBack: true,
-          onBack: () => Navigator.of(context).pop(),
-        ),
         body: SafeArea(
           child: Center(
             child: Column(
@@ -337,11 +327,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
-      appBar: AppHeader(
-        title: 'My Profile',
-        showBack: true,
-        onBack: () => Navigator.of(context).pop(),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
