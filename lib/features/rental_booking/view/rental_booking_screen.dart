@@ -198,7 +198,6 @@ class _RentalBookingScreenState extends State<RentalBookingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
-      appBar: const AppHeader(title: 'Request Booking', showBack: true),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _viewModel,

@@ -136,7 +136,6 @@ class _RentalBookingDetailScreenState extends State<RentalBookingDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
-      appBar: const AppHeader(title: 'Booking Details', showBack: true),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

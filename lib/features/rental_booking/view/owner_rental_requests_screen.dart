@@ -43,7 +43,6 @@ class _OwnerRentalRequestsScreenState extends State<OwnerRentalRequestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
-      appBar: const AppHeader(title: 'Rental Requests', showBack: true),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _viewModel,

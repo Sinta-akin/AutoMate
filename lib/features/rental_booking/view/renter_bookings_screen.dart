@@ -115,7 +115,6 @@ class _RenterBookingsScreenState extends State<RenterBookingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
-      appBar: const AppHeader(title: 'My Bookings', showBack: true),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _viewModel,
