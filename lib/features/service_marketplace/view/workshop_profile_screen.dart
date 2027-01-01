@@ -344,7 +344,6 @@ class _WorkshopProfileScreenState extends State<WorkshopProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
-      appBar: const AppHeader(title: 'Workshop Profile', showBack: true),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _viewModel,

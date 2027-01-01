@@ -156,13 +156,8 @@ class _WorkshopRegistrationScreenState
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.existingWorkshop != null
-        ? 'Edit Workshop'
-        : 'Register Workshop';
-
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
-      appBar: AppHeader(title: title, showBack: true),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _viewModel,
