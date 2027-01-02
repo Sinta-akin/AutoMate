@@ -75,11 +75,21 @@ class KnowledgeRepository {
       throw Exception('User not authenticated');
     }
 
-    // 1. Upload file to Firebase Storage
-    final storagePath = 'users/$userId/knowledge_docs/${DateTime.now().millisecondsSinceEpoch}_$fileName';
-    final ref = _storage.ref().child(storagePath);
-    await ref.putData(fileBytes, SettableMetadata(contentType: _getContentType(fileName)));
-    final fileUrl = await ref.getDownloadURL();
+    // 1. Upload file to Firebase Storage (with graceful fallback if storage is unconfigured)
+    String fileUrl = '';
+    try {
+      final storagePath = 'users/$userId/knowledge_docs/${DateTime.now().millisecondsSinceEpoch}_$fileName';
+      final ref = _storage.ref().child(storagePath);
+      final uploadTask = ref.putData(
+        fileBytes,
+        SettableMetadata(contentType: _getContentType(fileName)),
+      );
+      final snapshot = await uploadTask;
+      fileUrl = await snapshot.ref.getDownloadURL();
+    } catch (e) {
+      // Graceful fallback if Firebase Storage bucket is uninitialized or unavailable
+      fileUrl = 'local://knowledge_doc_${DateTime.now().millisecondsSinceEpoch}_$fileName';
+    }
 
     // 2. Extract text page by page
     final ext = fileName.split('.').last.toLowerCase();

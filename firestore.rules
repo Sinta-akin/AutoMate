@@ -84,6 +84,15 @@ service cloud.firestore {
     }
 
     // -----------------------------------------------
+    // Knowledge Documents (RAG)
+    // -----------------------------------------------
+
+    match /users/{userId}/knowledge_documents/{document=**} {
+      allow read, write: if isSignedIn()
+        && request.auth.uid == userId;
+    }
+
+    // -----------------------------------------------
     // User Preferences
     // -----------------------------------------------
 
