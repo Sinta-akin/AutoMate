@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:automate/core/theme/app_theme.dart';
+import 'package:automate/core/themes/app_theme.dart';
 import 'package:automate/features/service_marketplace/constants/service_marketplace_constants.dart';
 
 /// Multi-select chip selector for choosing a workshop's operating days.
@@ -51,9 +51,14 @@ class WorkingDaysSelector extends StatelessWidget {
               ),
               if (onSelectPreset != null && enabled)
                 TextButton(
-                  onPressed: () => onSelectPreset!(
-                    const ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-                  ),
+                  onPressed: () => onSelectPreset!(const [
+                    'Sun',
+                    'Mon',
+                    'Tue',
+                    'Wed',
+                    'Thu',
+                    'Fri',
+                  ]),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     minimumSize: Size.zero,

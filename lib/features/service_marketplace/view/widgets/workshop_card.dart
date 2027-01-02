@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:automate/core/theme/app_theme.dart';
+import 'package:automate/core/themes/app_theme.dart';
 import 'package:automate/features/service_marketplace/model/service_package_model.dart';
 import 'package:automate/features/service_marketplace/model/workshop_model.dart';
 
@@ -99,10 +99,7 @@ class WorkshopCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right,
-                  color: AppTheme.textSecondary,
-                ),
+                const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
               ],
             ),
             const SizedBox(height: 12),

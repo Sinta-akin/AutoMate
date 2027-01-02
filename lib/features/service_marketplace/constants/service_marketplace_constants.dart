@@ -44,10 +44,10 @@ abstract class ServiceMarketplaceConstants {
       return rawRole.any(isWorkshopRoleValue);
     }
     if (rawRole is! String) return false;
-    final normalized = rawRole
-        .trim()
-        .toLowerCase()
-        .replaceAll(RegExp(r'[\s\-]+'), '_');
+    final normalized = rawRole.trim().toLowerCase().replaceAll(
+      RegExp(r'[\s\-]+'),
+      '_',
+    );
     return normalized == 'workshop' ||
         normalized == 'workshop_owner' ||
         normalized == 'workshopowner';
@@ -85,7 +85,9 @@ abstract class ServiceMarketplaceConstants {
       buffer.write(intPart[i]);
     }
     final formattedInt = buffer.toString();
-    final formatted = parts.length > 1 ? '$formattedInt.${parts[1]}' : formattedInt;
+    final formatted = parts.length > 1
+        ? '$formattedInt.${parts[1]}'
+        : formattedInt;
     return '$currencyCode $formatted';
   }
 

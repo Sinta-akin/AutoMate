@@ -16,9 +16,8 @@ class OwnerRentalRequestsViewModel extends ChangeNotifier {
   String? _errorMessage;
   bool _isUnauthenticated = false;
 
-  OwnerRentalRequestsViewModel({
-    RentalBookingRepository? repository,
-  }) : _repository = repository ?? FirebaseRentalBookingRepository();
+  OwnerRentalRequestsViewModel({RentalBookingRepository? repository})
+    : _repository = repository ?? FirebaseRentalBookingRepository();
 
   List<RentalBookingModel> get requests => _requests;
   bool get isLoading => _isLoading;
@@ -46,25 +45,84 @@ class OwnerRentalRequestsViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    _subscription = _repository.watchOwnerBookingRequests(ownerId).listen(
-      (items) {
-        _requests = items;
-        _isLoading = false;
-        _errorMessage = null;
-        notifyListeners();
-      },
-      onError: (Object error) {
-        _isLoading = false;
-        _errorMessage = error is BookingException
-            ? error.message
-            : 'Failed to load rental requests. Please try again.';
-        notifyListeners();
-      },
-    );
+    _subscription = _repository
+        .watchOwnerBookingRequests(ownerId)
+        .listen(
+          (items) {
+            _requests = items;
+            _isLoading = false;
+            _errorMessage = null;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            _isLoading = false;
+            _errorMessage = error is BookingException
+                ? error.message
+                : 'Failed to load rental requests. Please try again.';
+            notifyListeners();
+          },
+        );
   }
 
   void refresh({String? ownerIdOverride}) {
     startListening(ownerIdOverride: ownerIdOverride);
+  }
+
+  Future<bool> approveBooking(String bookingId, {String? ownerIdOverride}) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.approveBooking(
+        bookingId: bookingId,
+        ownerId: ownerIdOverride ?? currentOwnerId,
+      );
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } on BookingException catch (e) {
+      _isLoading = false;
+      _errorMessage = e.message;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = 'Failed to approve booking request: ${e.toString()}';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> rejectBooking(
+    String bookingId, {
+    String? ownerIdOverride,
+    String? reason,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.rejectBooking(
+        bookingId: bookingId,
+        ownerId: ownerIdOverride ?? currentOwnerId,
+        reason: reason,
+      );
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } on BookingException catch (e) {
+      _isLoading = false;
+      _errorMessage = e.message;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = 'Failed to reject booking request.';
+      notifyListeners();
+      return false;
+    }
   }
 
   @override

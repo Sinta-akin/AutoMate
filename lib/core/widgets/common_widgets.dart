@@ -59,7 +59,11 @@ class PrimaryButton extends StatelessWidget {
                   ),
                   if (trailingArrow) ...[
                     const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward, size: 20, color: Colors.white),
+                    const Icon(
+                      Icons.arrow_forward,
+                      size: 20,
+                      color: Colors.white,
+                    ),
                   ],
                 ],
               ),
@@ -164,7 +168,10 @@ class _AppTextFieldState extends State<AppTextField> {
             style: const TextStyle(color: Colors.white, fontSize: 16),
             decoration: InputDecoration(
               hintText: widget.hint,
-              hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 16),
+              hintStyle: const TextStyle(
+                color: Color(0xFF64748B),
+                fontSize: 16,
+              ),
               filled: true,
               fillColor: const Color(0xFF1E1E1E),
               prefixIcon: widget.prefixIcon != null
@@ -193,7 +200,10 @@ class _AppTextFieldState extends State<AppTextField> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF2B5DFF), width: 1.5),
+                borderSide: const BorderSide(
+                  color: Color(0xFF2B5DFF),
+                  width: 1.5,
+                ),
               ),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -266,7 +276,11 @@ class AppLogo extends StatelessWidget {
             color: const Color(0xFF2B5DFF),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(Icons.directions_car, color: Colors.white, size: 20),
+          child: const Icon(
+            Icons.directions_car,
+            color: Colors.white,
+            size: 20,
+          ),
         ),
         const SizedBox(width: 8),
         const Text(
@@ -294,10 +308,7 @@ class SkipLink extends StatelessWidget {
       onPressed: onTap,
       child: const Text(
         'Skip',
-        style: TextStyle(
-          color: Color(0xFF94A3B8),
-          fontSize: 14,
-        ),
+        style: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
       ),
     );
   }

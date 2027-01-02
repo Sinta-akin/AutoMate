@@ -48,6 +48,14 @@ abstract class RentalBookingRepository {
 
   Future<void> cancelBooking({required String bookingId});
 
+  Future<void> approveBooking({required String bookingId, String? ownerId});
+
+  Future<void> rejectBooking({
+    required String bookingId,
+    String? ownerId,
+    String? reason,
+  });
+
   Stream<List<RentalBookingModel>> watchActiveVehicleBookings(String vehicleId);
 
   Stream<List<RentalBookingModel>> watchOwnerBookingRequests(String ownerId);
@@ -67,9 +75,9 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
     FirebaseStorage? storage,
-  })  : _authOverride = auth,
-        _firestoreOverride = firestore,
-        _storageOverride = storage;
+  }) : _authOverride = auth,
+       _firestoreOverride = firestore,
+       _storageOverride = storage;
 
   bool get _isFirebaseReady => Firebase.apps.isNotEmpty;
 
@@ -159,7 +167,10 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
     }
 
     try {
-      final sanitizedName = fileName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+      final sanitizedName = fileName.replaceAll(
+        RegExp(r'[^a-zA-Z0-9._-]'),
+        '_',
+      );
       final storagePath =
           '${RentalBookingConstants.drivingLicencesStorageFolder}/$uid/${DateTime.now().millisecondsSinceEpoch}_$sanitizedName';
 
@@ -174,20 +185,17 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
       await _firestore
           .collection(RentalBookingConstants.usersCollection)
           .doc(uid)
-          .set(
-        {
-          RentalBookingConstants.drivingLicenceUrlField: downloadUrl,
-          RentalBookingConstants.drivingLicenceField: {
-            'url': downloadUrl,
-            'fileName': fileName,
-            'extension': extension,
-            'sizeBytes': bytes.length,
-            'storagePath': storagePath,
-            'uploadedAt': FieldValue.serverTimestamp(),
-          },
-        },
-        SetOptions(merge: true),
-      );
+          .set({
+            RentalBookingConstants.drivingLicenceUrlField: downloadUrl,
+            RentalBookingConstants.drivingLicenceField: {
+              'url': downloadUrl,
+              'fileName': fileName,
+              'extension': extension,
+              'sizeBytes': bytes.length,
+              'storagePath': storagePath,
+              'uploadedAt': FieldValue.serverTimestamp(),
+            },
+          }, SetOptions(merge: true));
 
       return downloadUrl;
     } on FirebaseException catch (e) {
@@ -218,9 +226,7 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
     }
 
     if (vehicle.dailyPrice <= 0) {
-      throw const BookingException(
-        'Vehicle daily rental price is invalid.',
-      );
+      throw const BookingException('Vehicle daily rental price is invalid.');
     }
 
     final normalizedStart = RentalBookingConstants.normalizeDate(startDate);
@@ -249,21 +255,28 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
       final activeSnapshot = await _firestore
           .collection(RentalBookingConstants.bookingsCollection)
           .where('vehicleId', isEqualTo: vehicle.id)
-          .where('status', whereIn: [
-        BookingStatus.pending.value,
-        BookingStatus.approved.value,
-      ]).get();
+          .where(
+            'status',
+            whereIn: [
+              BookingStatus.pending.value,
+              BookingStatus.approved.value,
+            ],
+          )
+          .get();
 
       for (final doc in activeSnapshot.docs) {
         final existing = RentalBookingModel.fromMap(
           doc.data(),
           documentId: doc.id,
         );
-        final existingStart =
-            RentalBookingConstants.normalizeDate(existing.startDate);
-        final existingEnd =
-            RentalBookingConstants.normalizeDate(existing.endDate);
-        final overlaps = normalizedStart.isBefore(existingEnd) &&
+        final existingStart = RentalBookingConstants.normalizeDate(
+          existing.startDate,
+        );
+        final existingEnd = RentalBookingConstants.normalizeDate(
+          existing.endDate,
+        );
+        final overlaps =
+            normalizedStart.isBefore(existingEnd) &&
             normalizedEnd.isAfter(existingStart);
         if (overlaps) {
           throw const BookingException(
@@ -334,9 +347,7 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
       );
 
       if (booking.renterId != uid) {
-        throw const BookingException(
-          'You can only cancel your own bookings.',
-        );
+        throw const BookingException('You can only cancel your own bookings.');
       }
 
       if (!booking.blocksAvailability) {
@@ -365,7 +376,195 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
   }
 
   @override
-  Stream<List<RentalBookingModel>> watchActiveVehicleBookings(String vehicleId) {
+  Future<void> approveBooking({
+    required String bookingId,
+    String? ownerId,
+  }) async {
+    final uid = ownerId ?? currentUserId;
+    if (uid == null || uid.isEmpty) {
+      throw const BookingException(
+        'Please sign in as a vehicle owner to approve bookings.',
+        requiresAuth: true,
+      );
+    }
+
+    if (bookingId.trim().isEmpty) {
+      throw const BookingException('Invalid booking reference.');
+    }
+
+    final docRef = _firestore
+        .collection(RentalBookingConstants.bookingsCollection)
+        .doc(bookingId);
+
+    try {
+      await _firestore.runTransaction((transaction) async {
+        final docSnap = await transaction.get(docRef);
+        if (!docSnap.exists || docSnap.data() == null) {
+          throw const BookingException('Booking request not found.');
+        }
+
+        final booking = RentalBookingModel.fromMap(
+          docSnap.data()!,
+          documentId: docSnap.id,
+        );
+
+        if (booking.ownerId != uid) {
+          throw const BookingException(
+            'Only the vehicle owner can approve this booking request.',
+          );
+        }
+
+        if (booking.status != BookingStatus.pending) {
+          throw BookingException(
+            'Only pending bookings can be approved (current status: ${booking.status.value}).',
+          );
+        }
+
+        // Query all existing Approved bookings for the vehicle
+        final approvedQuery = await _firestore
+            .collection(RentalBookingConstants.bookingsCollection)
+            .where('vehicleId', isEqualTo: booking.vehicleId)
+            .where('status', isEqualTo: BookingStatus.approved.value)
+            .get();
+
+        final targetStart = RentalBookingConstants.normalizeDate(
+          booking.startDate,
+        );
+        final targetEnd = RentalBookingConstants.normalizeDate(
+          booking.endDate,
+        );
+
+        for (final existingDoc in approvedQuery.docs) {
+          if (existingDoc.id == bookingId) continue;
+          final existing = RentalBookingModel.fromMap(
+            existingDoc.data(),
+            documentId: existingDoc.id,
+          );
+          final existingStart = RentalBookingConstants.normalizeDate(
+            existing.startDate,
+          );
+          final existingEnd = RentalBookingConstants.normalizeDate(
+            existing.endDate,
+          );
+
+          if (targetStart.isBefore(existingEnd) &&
+              targetEnd.isAfter(existingStart)) {
+            throw const BookingException(
+              'Cannot approve: Selected dates overlap with an already approved booking.',
+            );
+          }
+        }
+
+        // Check owner blocked dates
+        final availabilityDoc = await _firestore
+            .collection('availability')
+            .doc(booking.vehicleId)
+            .get();
+
+        if (availabilityDoc.exists && availabilityDoc.data() != null) {
+          final List<dynamic> blockedDateStrings =
+              availabilityDoc.data()!['blockedDates'] ?? [];
+          final blockedSet = blockedDateStrings
+              .map(
+                (d) => RentalBookingConstants.normalizeDate(
+                  DateTime.parse(d as String),
+                ),
+              )
+              .toSet();
+
+          var d = targetStart;
+          while (d.isBefore(targetEnd)) {
+            if (blockedSet.contains(d)) {
+              throw const BookingException(
+                'Cannot approve: Selected dates overlap with a manually blocked date.',
+              );
+            }
+            d = d.add(const Duration(days: 1));
+          }
+        }
+
+        transaction.update(docRef, {
+          'status': BookingStatus.approved.value,
+          'approvedAt': Timestamp.fromDate(DateTime.now()),
+        });
+      });
+    } on BookingException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      throw BookingException(
+        e.message ?? 'Failed to approve booking request.',
+      );
+    }
+  }
+
+  @override
+  Future<void> rejectBooking({
+    required String bookingId,
+    String? ownerId,
+    String? reason,
+  }) async {
+    final uid = ownerId ?? currentUserId;
+    if (uid == null || uid.isEmpty) {
+      throw const BookingException(
+        'Please sign in as a vehicle owner to reject bookings.',
+        requiresAuth: true,
+      );
+    }
+
+    if (bookingId.trim().isEmpty) {
+      throw const BookingException('Invalid booking reference.');
+    }
+
+    try {
+      final docRef = _firestore
+          .collection(RentalBookingConstants.bookingsCollection)
+          .doc(bookingId);
+
+      final docSnap = await docRef.get();
+      if (!docSnap.exists || docSnap.data() == null) {
+        throw const BookingException('Booking request not found.');
+      }
+
+      final booking = RentalBookingModel.fromMap(
+        docSnap.data()!,
+        documentId: docSnap.id,
+      );
+
+      if (booking.ownerId != uid) {
+        throw const BookingException(
+          'Only the vehicle owner can reject this booking request.',
+        );
+      }
+
+      if (booking.status != BookingStatus.pending &&
+          booking.status != BookingStatus.approved) {
+        throw BookingException(
+          'Cannot reject a booking with status ${booking.status.value}.',
+        );
+      }
+
+      final map = <String, dynamic>{
+        'status': BookingStatus.rejected.value,
+        'rejectedAt': Timestamp.fromDate(DateTime.now()),
+      };
+      if (reason != null && reason.trim().isNotEmpty) {
+        map['rejectionReason'] = reason.trim();
+      }
+
+      await docRef.update(map);
+    } on BookingException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      throw BookingException(
+        e.message ?? 'Failed to reject booking request.',
+      );
+    }
+  }
+
+  @override
+  Stream<List<RentalBookingModel>> watchActiveVehicleBookings(
+    String vehicleId,
+  ) {
     if (vehicleId.trim().isEmpty) {
       return Stream.value(const []);
     }
@@ -373,18 +572,16 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
     return _firestore
         .collection(RentalBookingConstants.bookingsCollection)
         .where('vehicleId', isEqualTo: vehicleId)
-        .where('status', whereIn: [
-          BookingStatus.pending.value,
-          BookingStatus.approved.value,
-        ])
+        .where(
+          'status',
+          whereIn: [BookingStatus.pending.value, BookingStatus.approved.value],
+        )
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
               .map(
-                (doc) => RentalBookingModel.fromMap(
-                  doc.data(),
-                  documentId: doc.id,
-                ),
+                (doc) =>
+                    RentalBookingModel.fromMap(doc.data(), documentId: doc.id),
               )
               .toList(),
         );
@@ -404,10 +601,8 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
         .map(
           (snapshot) => snapshot.docs
               .map(
-                (doc) => RentalBookingModel.fromMap(
-                  doc.data(),
-                  documentId: doc.id,
-                ),
+                (doc) =>
+                    RentalBookingModel.fromMap(doc.data(), documentId: doc.id),
               )
               .toList(),
         );
@@ -427,10 +622,8 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
         .map(
           (snapshot) => snapshot.docs
               .map(
-                (doc) => RentalBookingModel.fromMap(
-                  doc.data(),
-                  documentId: doc.id,
-                ),
+                (doc) =>
+                    RentalBookingModel.fromMap(doc.data(), documentId: doc.id),
               )
               .toList(),
         );
@@ -447,9 +640,7 @@ class FirebaseRentalBookingRepository implements RentalBookingRepository {
       if (!doc.exists || doc.data() == null) return null;
       return RentalBookingModel.fromMap(doc.data()!, documentId: doc.id);
     } on FirebaseException catch (e) {
-      throw BookingException(
-        e.message ?? 'Failed to load booking details.',
-      );
+      throw BookingException(e.message ?? 'Failed to load booking details.');
     }
   }
 

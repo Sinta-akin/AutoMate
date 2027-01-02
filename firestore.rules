@@ -84,6 +84,15 @@ service cloud.firestore {
     }
 
     // -----------------------------------------------
+    // Knowledge Documents (RAG)
+    // -----------------------------------------------
+
+    match /users/{userId}/knowledge_documents/{document=**} {
+      allow read, write: if isSignedIn()
+        && request.auth.uid == userId;
+    }
+
+    // -----------------------------------------------
     // User Preferences
     // -----------------------------------------------
 
@@ -274,6 +283,28 @@ service cloud.firestore {
       // Temporarily disabled until we verify appointment
       // status transitions and editable fields.
       allow update, delete: if false;
+    }
+
+    // -----------------------------------------------
+    // M4: AI Chatbot Conversations & Messages
+    // -----------------------------------------------
+    match /users/{userId}/conversations/{conversationId} {
+      allow read, write, delete: if isSignedIn() && request.auth.uid == userId;
+
+      match /messages/{messageId} {
+        allow read, write, delete: if isSignedIn() && request.auth.uid == userId;
+      }
+    }
+
+    // -----------------------------------------------
+    // M4: RAG Knowledge Documents & Chunks
+    // -----------------------------------------------
+    match /users/{userId}/knowledge_documents/{documentId} {
+      allow read, write, delete: if isSignedIn() && request.auth.uid == userId;
+
+      match /chunks/{chunkId} {
+        allow read, write, delete: if isSignedIn() && request.auth.uid == userId;
+      }
     }
   }
 }

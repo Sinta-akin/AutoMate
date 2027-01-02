@@ -86,10 +86,10 @@ class RentalBookingViewModel extends ChangeNotifier {
     _availabilitySubscription = _repository
         .watchActiveVehicleBookings(vehicle.id)
         .listen((bookings) {
-      _activeBookings = bookings;
-      _validateDates();
-      notifyListeners();
-    });
+          _activeBookings = bookings;
+          _validateDates();
+          notifyListeners();
+        });
   }
 
   /// Returns true if [day] does not fall inside any active booking range.
@@ -109,8 +109,9 @@ class RentalBookingViewModel extends ChangeNotifier {
   bool _hasDateOverlap(DateTime start, DateTime end) {
     for (final booking in _activeBookings) {
       if (!booking.blocksAvailability) continue;
-      final existingStart =
-          RentalBookingConstants.normalizeDate(booking.startDate);
+      final existingStart = RentalBookingConstants.normalizeDate(
+        booking.startDate,
+      );
       final existingEnd = RentalBookingConstants.normalizeDate(booking.endDate);
       if (start.isBefore(existingEnd) && end.isAfter(existingStart)) {
         return true;
@@ -125,7 +126,8 @@ class RentalBookingViewModel extends ChangeNotifier {
       rentalDays >= 1 &&
       _dateError == null;
 
-  bool get canSubmit => isDateSelectionValid && !_isSubmitting && !_isCheckingLicence;
+  bool get canSubmit =>
+      isDateSelectionValid && !_isSubmitting && !_isCheckingLicence;
 
   // MARK: - Date Selection & Calculation
 
@@ -163,7 +165,9 @@ class RentalBookingViewModel extends ChangeNotifier {
       return;
     }
 
-    if (_startDate != null && _endDate != null && !_endDate!.isAfter(_startDate!)) {
+    if (_startDate != null &&
+        _endDate != null &&
+        !_endDate!.isAfter(_startDate!)) {
       _dateError = 'End date must be later than the start date.';
       return;
     }
@@ -228,8 +232,7 @@ class RentalBookingViewModel extends ChangeNotifier {
       _hasDrivingLicence = hasLicence;
 
       if (!hasLicence) {
-        _errorMessage =
-            'Driving licence required. Please upload your driving licence to continue.';
+        _errorMessage = 'Driving licence required. Please upload your driving licence to continue.';
         return BookingSubmissionOutcome.requiresDrivingLicence;
       }
 

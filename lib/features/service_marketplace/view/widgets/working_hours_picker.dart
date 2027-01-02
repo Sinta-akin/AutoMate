@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:automate/core/theme/app_theme.dart';
+import 'package:automate/core/themes/app_theme.dart';
 import 'package:automate/features/service_marketplace/constants/service_marketplace_constants.dart';
 
 /// Picker card allowing the workshop owner to choose opening and closing times.

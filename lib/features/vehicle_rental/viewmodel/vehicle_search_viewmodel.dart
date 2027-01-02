@@ -3,7 +3,7 @@ import 'package:automate/features/rental_booking/model/rental_vehicle_model.dart
 import 'package:automate/features/vehicle_rental/repository/vehicle_rental_repository.dart';
 
 class VehicleSearchViewModel extends ChangeNotifier {
-  final VehicleRentalRepository _repository = VehicleRentalRepository();
+  final VehicleRentalRepository _repository;
 
   List<RentalVehicleModel> _allVehicles = [];
   List<RentalVehicleModel> _results = [];
@@ -18,9 +18,20 @@ class VehicleSearchViewModel extends ChangeNotifier {
 
   static const double minAllowedPrice = 0;
   static const double maxAllowedPrice = 20000;
-  static const List<String> categories = ['SUV', 'Sedan', 'Hatchback', 'Luxury', 'Electric', 'Van'];
+  static const List<String> categories = [
+    'SUV',
+    'Sedan',
+    'Hatchback',
+    'Luxury',
+    'Electric',
+    'Van',
+    'Pickup',
+    'Bike',
+    'Scooter',
+  ];
 
-  VehicleSearchViewModel() {
+  VehicleSearchViewModel({VehicleRentalRepository? repository})
+      : _repository = repository ?? VehicleRentalRepository() {
     _loadVehicles();
   }
 
@@ -110,11 +121,17 @@ class VehicleSearchViewModel extends ChangeNotifier {
       if (_keyword.isNotEmpty) {
         final query = _keyword.toLowerCase();
         final matchesTitle = vehicle.name.toLowerCase().contains(query);
-        final matchesCat = (vehicle.category ?? '').toLowerCase().contains(query);
+        final matchesCat = (vehicle.category ?? '').toLowerCase().contains(
+          query,
+        );
         final matchesLoc = vehicle.location.toLowerCase().contains(query);
         final matchesBrand = vehicle.brand.toLowerCase().contains(query);
         final matchesModel = vehicle.model.toLowerCase().contains(query);
-        if (!matchesTitle && !matchesCat && !matchesLoc && !matchesBrand && !matchesModel) {
+        if (!matchesTitle &&
+            !matchesCat &&
+            !matchesLoc &&
+            !matchesBrand &&
+            !matchesModel) {
           return false;
         }
       }
@@ -124,14 +141,19 @@ class VehicleSearchViewModel extends ChangeNotifier {
       }
 
       if (_selectedCategories.isNotEmpty) {
-        final cat = vehicle.category ?? 'SUV';
-        if (!_selectedCategories.contains(cat)) {
+        final vehicleCat = (vehicle.category ?? 'SUV').toLowerCase().trim();
+        final matchesCat = _selectedCategories.any(
+          (selected) => selected.toLowerCase().trim() == vehicleCat,
+        );
+        if (!matchesCat) {
           return false;
         }
       }
 
-      if (vehicle.seats < _minSeats) {
-        return false;
+      if (_minSeats > 1) {
+        if (vehicle.seats < _minSeats) {
+          return false;
+        }
       }
 
       return true;

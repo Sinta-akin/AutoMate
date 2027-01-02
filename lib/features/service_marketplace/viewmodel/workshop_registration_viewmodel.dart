@@ -92,8 +92,7 @@ class WorkshopRegistrationViewModel extends ChangeNotifier {
       _isAuthorizedWorkshopOwner = isOwner;
 
       if (!isOwner) {
-        _errorMessage =
-            'Access restricted: only Workshop Owner accounts can register or edit a workshop.';
+        _errorMessage = 'Access restricted: only Workshop Owner accounts can register or edit a workshop.';
         return;
       }
 
@@ -177,10 +176,12 @@ class WorkshopRegistrationViewModel extends ChangeNotifier {
       _hoursError = 'Please select both opening and closing times.';
       return false;
     }
-    final openMins =
-        ServiceMarketplaceConstants.toMinutesSinceMidnight(_openingTime!);
-    final closeMins =
-        ServiceMarketplaceConstants.toMinutesSinceMidnight(_closingTime!);
+    final openMins = ServiceMarketplaceConstants.toMinutesSinceMidnight(
+      _openingTime!,
+    );
+    final closeMins = ServiceMarketplaceConstants.toMinutesSinceMidnight(
+      _closingTime!,
+    );
     if (closeMins <= openMins) {
       _hoursError = 'Closing time must be later than opening time.';
       return false;
@@ -222,10 +223,12 @@ class WorkshopRegistrationViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final openStr =
-          ServiceMarketplaceConstants.encodeTimeOfDay(_openingTime!);
-      final closeStr =
-          ServiceMarketplaceConstants.encodeTimeOfDay(_closingTime!);
+      final openStr = ServiceMarketplaceConstants.encodeTimeOfDay(
+        _openingTime!,
+      );
+      final closeStr = ServiceMarketplaceConstants.encodeTimeOfDay(
+        _closingTime!,
+      );
 
       if (isEditMode) {
         final updated = await _repository.updateWorkshop(

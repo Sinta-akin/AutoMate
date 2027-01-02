@@ -39,12 +39,13 @@ class ServicePackageFormViewModel extends ChangeNotifier {
     ServicePackageRepository? packageRepository,
     WorkshopModel? initialWorkshop,
     this.existingPackage,
-  })  : _workshopRepository = workshopRepository ?? FirebaseWorkshopRepository(),
-        _packageRepository =
-            packageRepository ?? FirebaseServicePackageRepository(),
-        _ownerWorkshop = initialWorkshop {
+  }) : _workshopRepository = workshopRepository ?? FirebaseWorkshopRepository(),
+       _packageRepository =
+           packageRepository ?? FirebaseServicePackageRepository(),
+       _ownerWorkshop = initialWorkshop {
     if (existingPackage != null) {
-      _selectedDurationPresetMinutes = existingPackage!.estimatedDurationMinutes;
+      _selectedDurationPresetMinutes =
+          existingPackage!.estimatedDurationMinutes;
       _savedPackage = existingPackage;
     }
   }
@@ -76,7 +77,8 @@ class ServicePackageFormViewModel extends ChangeNotifier {
       final uid = _workshopRepository.currentUserId;
       if (uid == null || uid.isEmpty) {
         _isAuthorized = false;
-        _errorMessage = 'Please sign in as a Workshop Owner to manage packages.';
+        _errorMessage =
+            'Please sign in as a Workshop Owner to manage packages.';
         return;
       }
 
@@ -88,13 +90,13 @@ class ServicePackageFormViewModel extends ChangeNotifier {
         return;
       }
 
-      _ownerWorkshop ??=
-          await _workshopRepository.getWorkshopByOwner(ownerId: uid);
+      _ownerWorkshop ??= await _workshopRepository.getWorkshopByOwner(
+        ownerId: uid,
+      );
 
       if (_ownerWorkshop == null) {
         _isAuthorized = false;
-        _errorMessage =
-            'Please register your workshop profile before adding service packages.';
+        _errorMessage = 'Please register your workshop profile before adding service packages.';
         return;
       }
 
@@ -109,8 +111,7 @@ class ServicePackageFormViewModel extends ChangeNotifier {
           (existingPackage!.ownerId != uid ||
               existingPackage!.workshopId != _ownerWorkshop!.workshopId)) {
         _isAuthorized = false;
-        _errorMessage =
-            'You can only edit service packages belonging to your own workshop.';
+        _errorMessage = 'You can only edit service packages belonging to your own workshop.';
         return;
       }
 
@@ -206,7 +207,10 @@ class ServicePackageFormViewModel extends ChangeNotifier {
       _durationError = durErr;
     }
 
-    if (nameErr != null || descErr != null || priceErr != null || durErr != null) {
+    if (nameErr != null ||
+        descErr != null ||
+        priceErr != null ||
+        durErr != null) {
       notifyListeners();
       return PackageSubmissionOutcome.validationError;
     }
